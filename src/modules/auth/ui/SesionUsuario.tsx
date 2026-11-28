@@ -1,4 +1,5 @@
 import { LogOut } from 'lucide-react'
+import type { ReactNode } from 'react'
 import type { Rol } from '@/modules/auth/domain/Usuario.ts'
 import { Boton } from '@/shared/ui/Boton.tsx'
 import { useAuth } from './contextoAuth.ts'
@@ -10,21 +11,30 @@ const NOMBRE_ROL: Record<Rol, string> = {
   DONANTE: 'Donante',
 }
 
-export function SesionUsuario() {
+interface SesionUsuarioProps {
+  readonly menu?: ReactNode
+}
+
+export function SesionUsuario({ menu }: SesionUsuarioProps) {
   const { usuario, cerrarSesion } = useAuth()
 
   if (usuario === null) return null
 
   return (
     <header className="flex items-center justify-between gap-2 border-b border-hairline bg-surface px-gutter py-2 md:px-8 lg:fixed lg:bottom-6 lg:left-4 lg:z-20 lg:w-56 lg:flex-col lg:items-stretch lg:border-t lg:border-b-0 lg:bg-transparent lg:p-0 lg:pt-4">
-      <div className="min-w-0 lg:px-4">
-        <p className="truncate text-body font-semibold text-ink">{usuario.nombreCompleto}</p>
-        <p className="truncate text-label text-ink-secondary">{NOMBRE_ROL[usuario.rol]}</p>
+      <div className="flex min-w-0 items-center gap-3">
+        {menu}
+        <div className="min-w-0 lg:px-4">
+          <p className="truncate text-body font-semibold text-ink">{usuario.nombreCompleto}</p>
+          <p className="truncate text-label text-ink-secondary">{NOMBRE_ROL[usuario.rol]}</p>
+        </div>
       </div>
-      <Boton variante="secundario" onClick={cerrarSesion} className="shrink-0">
-        <LogOut aria-hidden="true" className="size-5" />
-        Salir
-      </Boton>
+      <div className={menu ? 'hidden lg:flex lg:flex-col' : 'contents'}>
+        <Boton variante="secundario" onClick={cerrarSesion} className="shrink-0">
+          <LogOut aria-hidden="true" className="size-5" />
+          Salir
+        </Boton>
+      </div>
     </header>
   )
 }

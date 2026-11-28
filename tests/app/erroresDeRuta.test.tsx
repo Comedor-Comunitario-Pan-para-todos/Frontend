@@ -17,9 +17,9 @@ vi.mock('@/app/paginas/PaginaProximamente.tsx', () => ({
 vi.mock('@/app/layout/NavegacionPrincipal.tsx', async (original) => {
   const modulo = await original<typeof import('@/app/layout/NavegacionPrincipal.tsx')>()
   return {
-    NavegacionPrincipal: () => {
+    NavegacionPrincipal: (props: Parameters<typeof modulo.NavegacionPrincipal>[0]) => {
       if (fallos.falloEnMenu) throw new Error('Fallo de prueba')
-      return <modulo.NavegacionPrincipal />
+      return <modulo.NavegacionPrincipal {...props} />
     },
   }
 })
