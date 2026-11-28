@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { useValorRetrasado } from '@/modules/beneficiarios/ui/useValorRetrasado.ts'
+import { useValorRetrasado } from '@/shared/ui/useValorRetrasado.ts'
 
 function renderizar(valorInicial: string) {
   return renderHook(({ valor }) => useValorRetrasado(valor, 300), {

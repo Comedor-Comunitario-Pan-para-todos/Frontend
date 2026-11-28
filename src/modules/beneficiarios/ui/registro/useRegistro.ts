@@ -14,7 +14,7 @@ import {
   type CamposRegistro,
 } from './esquemaRegistro.ts'
 import { useGuardarConsentimiento } from '@/modules/beneficiarios/ui/datosSensibles/useGuardarConsentimiento.ts'
-import { useValorRetrasado } from '@/modules/beneficiarios/ui/useValorRetrasado.ts'
+import { useValorRetrasado } from '@/shared/ui/useValorRetrasado.ts'
 
 // Lo que se espera a que la persona deje de escribir antes de revisar si ya está en el padrón.
 const RETRASO_VERIFICACION_MS = 500
