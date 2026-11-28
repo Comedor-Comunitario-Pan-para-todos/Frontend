@@ -5,17 +5,19 @@ import { Boton } from '@/shared/ui/Boton.tsx'
 import { mensajeDeError } from '@/shared/ui/mensajeDeError.ts'
 import { BuscadorCuentas } from './BuscadorCuentas.tsx'
 import { FilaCuenta } from './FilaCuenta.tsx'
+import { FiltrosCuentas } from './FiltrosCuentas.tsx'
 import { Paginacion } from './Paginacion.tsx'
 import { useCuentas, type ListaDeCuentas } from './useCuentas.ts'
 
 const FILAS_DE_ESPERA = [1, 2, 3, 4]
 
-function describir({ estado, buscando, pagina, textoBuscado }: ListaDeCuentas): string {
+function describir({ estado, buscando, pagina, textoBuscado, conFiltros }: ListaDeCuentas): string {
   if (estado === 'error') return ''
   if (estado === 'cargando') return 'Cargando cuentas…'
   if (buscando) return 'Buscando…'
   const total = pagina?.total ?? 0
   if (total === 0) {
+    if (conFiltros) return 'No hay cuentas con estos filtros.'
     return textoBuscado === '' ? 'Todavía no hay cuentas.' : `No hay cuentas con «${textoBuscado}».`
   }
   return total === 1 ? '1 cuenta' : `${total} cuentas`
@@ -79,6 +81,7 @@ function TablaDeCuentas({ lista }: { readonly lista: ListaDeCuentas }) {
 export function PaginaCuentas() {
   const lista = useCuentas()
   const descripcion = describir(lista)
+  const sinResultados = lista.estado === 'listo' && !lista.buscando && lista.pagina?.total === 0
 
   return (
     <div className="mx-auto flex w-full max-w-wide flex-col gap-6">
@@ -87,7 +90,12 @@ export function PaginaCuentas() {
         <p className="text-body text-ink-secondary">Quién puede entrar al sistema y con qué rol.</p>
       </header>
 
-      <BuscadorCuentas valor={lista.texto} alCambiar={lista.cambiarTexto} />
+      <div className="flex flex-col gap-3 md:flex-row md:items-end">
+        <div className="md:flex-1">
+          <BuscadorCuentas valor={lista.texto} alCambiar={lista.cambiarTexto} />
+        </div>
+        <FiltrosCuentas lista={lista} />
+      </div>
 
       <section aria-label="Cuentas de usuario" className="flex flex-col gap-4">
         <p
@@ -118,6 +126,12 @@ export function PaginaCuentas() {
         )}
 
         {lista.estado === 'listo' && <TablaDeCuentas lista={lista} />}
+
+        {sinResultados && lista.conFiltros && (
+          <Boton variante="secundario" onClick={lista.quitarFiltros} className="md:self-start">
+            Quitar filtros
+          </Boton>
+        )}
       </section>
     </div>
   )

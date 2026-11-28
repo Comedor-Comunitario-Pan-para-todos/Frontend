@@ -97,6 +97,56 @@ describe('gestión de usuarios', () => {
     expect(screen.getByRole('searchbox', { name: 'Buscar cuenta' })).toHaveFocus()
   })
 
+  it('filtra por rol y estado y vuelve a la primera página', async () => {
+    await abrirCuentas()
+    await userEvent.click(screen.getByRole('button', { name: 'Siguiente' }))
+    await waitFor(() => expect(filas()).toHaveLength(4))
+
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Rol' }), 'Voluntario')
+
+    await waitFor(() => expect(estado()).toHaveTextContent('7 cuentas'))
+    expect(filas()).toHaveLength(7)
+
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Estado' }), 'Inactivas')
+
+    await waitFor(() => expect(estado()).toHaveTextContent(/^1 cuenta$/))
+    expect(filas()[0]).toHaveTextContent('Usuario Inactivo')
+  })
+
+  it('sin cuentas con los filtros deja quitarlos', async () => {
+    await abrirCuentas()
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Rol' }), 'Coordinadora')
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Estado' }), 'Inactivas')
+    await waitFor(() => expect(estado()).toHaveTextContent('No hay cuentas con estos filtros.'))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Quitar filtros' }))
+
+    await waitFor(() => expect(estado()).toHaveTextContent('14 cuentas'))
+    expect(screen.getByRole('combobox', { name: 'Rol' })).toHaveValue('')
+    expect(screen.getByRole('combobox', { name: 'Estado' })).toHaveValue('todas')
+    expect(screen.queryByRole('button', { name: 'Quitar filtros' })).not.toBeInTheDocument()
+  })
+
+  it('filtrar solo por estado también cuenta como filtro', async () => {
+    await abrirCuentas()
+    await buscar('fruver')
+    await waitFor(() => expect(estado()).toHaveTextContent(/^1 cuenta$/))
+
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Estado' }), 'Inactivas')
+
+    await waitFor(() => expect(estado()).toHaveTextContent('No hay cuentas con estos filtros.'))
+    expect(screen.getByRole('button', { name: 'Quitar filtros' })).toBeInTheDocument()
+  })
+
+  it('una búsqueda sin resultados no ofrece quitar filtros', async () => {
+    await abrirCuentas()
+
+    await buscar('zzz')
+
+    await waitFor(() => expect(estado()).toHaveTextContent('No hay cuentas con «zzz».'))
+    expect(screen.queryByRole('button', { name: 'Quitar filtros' })).not.toBeInTheDocument()
+  })
+
   it('si falla la carga lo avisa y deja reintentar', async () => {
     servidor.use(
       http.get(
