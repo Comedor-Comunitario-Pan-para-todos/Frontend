@@ -1,0 +1,99 @@
+import { http, HttpResponse } from 'msw'
+import type { Rol } from '@/modules/auth/domain/Usuario.ts'
+import { demora } from './demora.ts'
+import { esCargaDePagina } from './lecturaDePeticion.ts'
+import { errorNest } from './respuestasNest.ts'
+
+// Simula el módulo `usuarios` del backend en memoria; al recargar vuelve al inicio.
+
+interface UsuarioBase {
+  readonly id: string
+  readonly email: string
+  readonly nombreCompleto: string
+  readonly rol: Rol
+  readonly activo: boolean
+}
+
+interface CuentaMock extends UsuarioBase {
+  readonly createdAt: string
+  readonly updatedAt: string
+}
+
+type Identificar = (autorizacion: string | null) => { readonly rol: Rol } | undefined
+
+const OTRAS_CUENTAS: readonly UsuarioBase[] = [
+  otra('ana.torres@comedor.test', 'Ana Torres', 'COORDINADORA'),
+  otra('carlos.restrepo@comedor.test', 'Carlos Restrepo', 'VOLUNTARIO'),
+  otra('marta.gomez@comedor.test', 'Marta Gómez', 'VOLUNTARIO'),
+  otra('ernesto.morales@comedor.test', 'Ernesto Morales', 'VOLUNTARIO'),
+  otra('silvio.arango@comedor.test', 'Silvio Arango', 'VOLUNTARIO'),
+  otra('luz.henao@comedor.test', 'Luz Dary Henao', 'VOLUNTARIO'),
+  otra('jorge.ramirez@jac.test', 'Jorge Ramírez', 'PRESIDENTE_JAC', false),
+  otra('donaciones@laespiga.test', 'Panadería La Espiga', 'DONANTE', false),
+  otra('contacto@fruver.test', 'Fruver El Paisa', 'DONANTE'),
+]
+
+function otra(email: string, nombreCompleto: string, rol: Rol, activo = true): UsuarioBase {
+  return { id: `cuenta-${email.split('@')[0]}`, email, nombreCompleto, rol, activo }
+}
+
+function haceDias(dias: number): string {
+  const fecha = new Date()
+  fecha.setDate(fecha.getDate() - dias)
+  return fecha.toISOString()
+}
+
+function conFechas(usuario: UsuarioBase, posicion: number): CuentaMock {
+  return { ...usuario, createdAt: haceDias(60 - posicion), updatedAt: haceDias(posicion % 9) }
+}
+
+function numero(valor: string | null, porDefecto: number): number {
+  const leido = Number(valor ?? porDefecto)
+  return Number.isInteger(leido) && leido > 0 ? leido : porDefecto
+}
+
+export function crearHandlersCuentas(
+  identificar: Identificar,
+  usuariosDeLogin: readonly UsuarioBase[],
+) {
+  const cuentas = [...usuariosDeLogin, ...OTRAS_CUENTAS].map(conFechas)
+
+  function rechazoDeAcceso(request: Request) {
+    const usuario = identificar(request.headers.get('Authorization'))
+    if (!usuario) return errorNest(401, 'Unauthorized', 'Unauthorized')
+    if (usuario.rol !== 'COORDINADORA') return errorNest(403, 'Forbidden resource', 'Forbidden')
+    return null
+  }
+
+  return [
+    http.get('*/usuarios', async ({ request }) => {
+      if (esCargaDePagina(request)) return
+      await demora()
+      const rechazo = rechazoDeAcceso(request)
+      if (rechazo) return rechazo
+
+      const parametros = new URL(request.url).searchParams
+      const pagina = numero(parametros.get('page'), 1)
+      const limite = Math.min(100, numero(parametros.get('limit'), 10))
+      const busqueda = (parametros.get('search') ?? '').toLowerCase()
+      const rol = parametros.get('rol')
+      const activo = parametros.get('activo')
+
+      const filtradas = cuentas
+        .filter((c) => `${c.nombreCompleto} ${c.email}`.toLowerCase().includes(busqueda))
+        .filter((c) => rol === null || c.rol === rol)
+        .filter((c) => activo === null || String(c.activo) === activo)
+        .toSorted((a, b) => b.createdAt.localeCompare(a.createdAt))
+
+      return HttpResponse.json({
+        data: filtradas.slice((pagina - 1) * limite, pagina * limite),
+        meta: {
+          total: filtradas.length,
+          page: pagina,
+          limit: limite,
+          totalPages: Math.ceil(filtradas.length / limite),
+        },
+      })
+    }),
+  ]
+}

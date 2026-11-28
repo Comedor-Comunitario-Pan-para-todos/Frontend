@@ -1,0 +1,106 @@
+import { http, HttpResponse } from 'msw'
+import { describe, expect, it, vi } from 'vitest'
+import type { CriteriosCuentas } from '@/modules/cuentas/application/ports/CuentasRepository.ts'
+import { FILTRO_INICIAL } from '@/modules/cuentas/domain/filtroCuentas.ts'
+import { CuentasHttpRepository } from '@/modules/cuentas/infrastructure/http/CuentasHttpRepository.ts'
+import { AxiosHttpClient } from '@/shared/infrastructure/http/AxiosHttpClient.ts'
+import { servidor } from '../../../../mocks/servidor.ts'
+
+const DTO_ANA = {
+  id: 'c-1',
+  email: 'ana.torres@comedor.test',
+  nombreCompleto: 'Ana Torres',
+  rol: 'COORDINADORA',
+  activo: false,
+  createdAt: '2026-10-01T09:00:00.000Z',
+  updatedAt: '2026-11-20T14:30:00.000Z',
+}
+
+const CRITERIOS: CriteriosCuentas = { ...FILTRO_INICIAL, porPagina: 10 }
+
+const repositorio = new CuentasHttpRepository(
+  new AxiosHttpClient({
+    baseUrl: '/api',
+    sesion: { obtenerToken: () => 'jwt', alExpirarSesion: vi.fn() },
+  }),
+)
+
+function responder() {
+  const recibida: { metodo?: string; url?: URL } = {}
+  servidor.use(
+    http.all('*/api/usuarios*', ({ request }) => {
+      recibida.metodo = request.method
+      recibida.url = new URL(request.url)
+      return HttpResponse.json({
+        data: [DTO_ANA],
+        meta: { total: 21, page: 3, limit: 10, totalPages: 3 },
+      })
+    }),
+  )
+  return recibida
+}
+
+function parametros(url: URL | undefined) {
+  return Object.fromEntries(url?.searchParams ?? [])
+}
+
+describe('CuentasHttpRepository', () => {
+  it('consultar envía GET /usuarios y convierte la página', async () => {
+    const recibida = responder()
+
+    const pagina = await repositorio.consultar(CRITERIOS)
+
+    expect(recibida.metodo).toBe('GET')
+    expect(recibida.url?.pathname).toBe('/api/usuarios')
+    expect(pagina).toEqual({
+      cuentas: [
+        {
+          id: 'c-1',
+          email: 'ana.torres@comedor.test',
+          nombreCompleto: 'Ana Torres',
+          rol: 'COORDINADORA',
+          activa: false,
+          actualizadaEn: '2026-11-20T14:30:00.000Z',
+        },
+      ],
+      total: 21,
+      pagina: 3,
+      totalPaginas: 3,
+    })
+  })
+
+  it('sin búsqueda, rol ni estado solo envía la página y el tamaño', async () => {
+    const recibida = responder()
+
+    await repositorio.consultar({ ...CRITERIOS, pagina: 2 })
+
+    expect(parametros(recibida.url)).toEqual({ page: '2', limit: '10' })
+  })
+
+  it('envía la búsqueda y el rol elegidos', async () => {
+    const recibida = responder()
+
+    await repositorio.consultar({ ...CRITERIOS, busqueda: 'Ana Torres', rol: 'DONANTE' })
+
+    expect(parametros(recibida.url)).toMatchObject({ search: 'Ana Torres', rol: 'DONANTE' })
+  })
+
+  it.each([
+    ['activas', 'true'],
+    ['inactivas', 'false'],
+  ] as const)('el estado %s se envía como activo=%s', async (estado, activo) => {
+    const recibida = responder()
+
+    await repositorio.consultar({ ...CRITERIOS, estado })
+
+    expect(parametros(recibida.url)).toMatchObject({ activo })
+  })
+
+  it('una cancelación detiene la consulta', async () => {
+    responder()
+    const controlador = new AbortController()
+    controlador.abort()
+
+    await expect(repositorio.consultar(CRITERIOS, controlador.signal)).rejects.toThrow()
+  })
+})
