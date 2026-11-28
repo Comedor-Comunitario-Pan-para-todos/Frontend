@@ -1,15 +1,8 @@
 import { LogOut } from 'lucide-react'
 import type { ReactNode } from 'react'
-import type { Rol } from '@/modules/auth/domain/Usuario.ts'
+import { NOMBRE_DE_ROL } from '@/modules/auth/domain/nombreDeRol.ts'
 import { Boton } from '@/shared/ui/Boton.tsx'
 import { useAuth } from './contextoAuth.ts'
-
-const NOMBRE_ROL: Record<Rol, string> = {
-  COORDINADORA: 'Coordinadora',
-  PRESIDENTE_JAC: 'Presidente JAC',
-  VOLUNTARIO: 'Voluntario',
-  DONANTE: 'Donante',
-}
 
 interface SesionUsuarioProps {
   readonly menu?: ReactNode
@@ -26,7 +19,7 @@ export function SesionUsuario({ menu }: SesionUsuarioProps) {
         {menu}
         <div className="min-w-0 lg:px-4">
           <p className="truncate text-body font-semibold text-ink">{usuario.nombreCompleto}</p>
-          <p className="truncate text-label text-ink-secondary">{NOMBRE_ROL[usuario.rol]}</p>
+          <p className="truncate text-label text-ink-secondary">{NOMBRE_DE_ROL[usuario.rol]}</p>
         </div>
       </div>
       <div className={menu ? 'hidden lg:flex lg:flex-col' : 'contents'}>

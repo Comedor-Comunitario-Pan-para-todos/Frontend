@@ -190,6 +190,25 @@ export const rutas: RouteObject[] = [
               },
             ],
           },
+          {
+            path: '/cuentas',
+            element: (
+              <ConPermiso permiso="cuentas.gestionar" alternativa={<PaginaSinAcceso />}>
+                <Outlet />
+              </ConPermiso>
+            ),
+            children: [
+              {
+                index: true,
+                lazy: async () => {
+                  const { PaginaCuentas } =
+                    await import('@/modules/cuentas/ui/lista/PaginaCuentas.tsx')
+                  return { Component: PaginaCuentas }
+                },
+                hydrateFallbackElement: <PantallaCarga />,
+              },
+            ],
+          },
           { path: '*', element: <PaginaNoEncontrada /> },
         ],
       },

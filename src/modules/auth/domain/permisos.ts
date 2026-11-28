@@ -20,6 +20,8 @@ export type Permiso =
   | 'reportes.exportarPadron'
   /** Definir cuánto tiempo se guardan los datos personales (RF-22, HU-23). */
   | 'retencion.gestionar'
+  /** Crear, editar, desactivar y reactivar cuentas de usuario (RF-25). */
+  | 'cuentas.gestionar'
 
 const MATRIZ: Record<Permiso, readonly Rol[]> = {
   'inicio.ver': ROLES,
@@ -35,6 +37,7 @@ const MATRIZ: Record<Permiso, readonly Rol[]> = {
   'induccion.ver': ['COORDINADORA', 'VOLUNTARIO'],
   'reportes.exportarPadron': ['PRESIDENTE_JAC'],
   'retencion.gestionar': ['COORDINADORA'],
+  'cuentas.gestionar': ['COORDINADORA'],
 }
 
 export function tienePermiso(usuario: Usuario | null, permiso: Permiso): boolean {
