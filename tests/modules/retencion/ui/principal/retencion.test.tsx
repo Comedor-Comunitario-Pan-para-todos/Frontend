@@ -218,17 +218,25 @@ describe('retención de datos', () => {
 
     expect(await screen.findByText('Todavía no hay plazos definidos')).toBeVisible()
     expect(screen.getByText('Por qué definirlos')).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Definir plazos' })).toHaveAttribute(
+      'href',
+      '/reportes/retencion/cambiar',
+    )
     expect(screen.queryByRole('region', { name: 'Historial' })).not.toBeInTheDocument()
   })
 
   it('si no carga, avisa y permite reintentar', async () => {
     const usuario = userEvent.setup()
+    let caido = true
     servidor.use(
-      http.get('*/api/retencion', () => new HttpResponse(null, { status: 500 }), { once: true }),
+      http.get('*/api/retencion', () =>
+        caido ? new HttpResponse(null, { status: 500 }) : undefined,
+      ),
     )
     abrir()
 
     expect(await screen.findByText('No se pudo cargar la retención de datos')).toBeVisible()
+    caido = false
     await usuario.click(screen.getByRole('button', { name: 'Reintentar' }))
 
     expect(await screen.findByRole('region', { name: 'Plazos vigentes' })).toBeVisible()
