@@ -12,9 +12,18 @@ import {
 import type { PoliticaRetencion } from '@/modules/retencion/domain/Retencion.ts'
 import { textoDePlazo } from '@/modules/retencion/ui/retencion/textos.ts'
 import { CLAVE_RETENCION } from '@/modules/retencion/ui/retencion/useRetencion.ts'
+import { esErrorApi } from '@/shared/application/errores/ErrorApi.ts'
 import { useConstancia } from '@/shared/ui/constancia/contextoConstancia.ts'
 import { mensajeDeError } from '@/shared/ui/mensajeDeError.ts'
 import { aCampos, aPlazos, esquemaPlazos, type CamposPlazos } from './esquemaPlazos.ts'
+
+/**
+ * El formulario ya valida los plazos: un 400 es un desacuerdo con el servidor. No se arregla
+ * reintentando y su mensaje es técnico.
+ */
+function esRechazoDelServidor(error: unknown): boolean {
+  return esErrorApi(error) && error.tipo === 'validacion'
+}
 
 /** Define los plazos por primera vez (`politica` en `null`) o cambia los vigentes. */
 export function useCambiarPlazos(politica: PoliticaRetencion | null) {
@@ -51,6 +60,7 @@ export function useCambiarPlazos(politica: PoliticaRetencion | null) {
       await navegar('/reportes/retencion', { replace: true })
     },
     onError: (error, nuevos) => {
+      if (esRechazoDelServidor(error)) return
       hayAvisoDeFallo.current = true
       constancia.avisarFallo({
         titulo: 'No se guardó el cambio',
@@ -91,11 +101,13 @@ export function useCambiarPlazos(politica: PoliticaRetencion | null) {
     enviar: formulario.handleSubmit(pedirConfirmacion),
     alEditar: () => {
       setRevisoSinCambios(false)
+      if (cambio.isError) cambio.reset()
       retirarAvisoDeFallo()
     },
     guardando: cambio.isPending,
     avisarSensibles: plazos !== null && sensiblesDuranMas(plazos),
     avisarSinCambios: revisoSinCambios,
+    avisarRechazo: esRechazoDelServidor(cambio.error),
     porConfirmar,
     confirmar: () => {
       if (porConfirmar === null) return

@@ -41,6 +41,13 @@ export function FormularioPlazos({ politica }: { readonly politica: PoliticaRete
           </Alerta>
         )}
 
+        {cambio.avisarRechazo && (
+          <Alerta tipo="peligro" titulo="No se guardó el cambio">
+            Los plazos siguen como estaban. El servidor no aceptó los datos; avísele a quien
+            administra la aplicación.
+          </Alerta>
+        )}
+
         <Boton type="submit" cargando={cambio.guardando} className="w-full md:w-auto md:self-end">
           {politica ? 'Revisar cambio' : 'Revisar plazos'}
         </Boton>
