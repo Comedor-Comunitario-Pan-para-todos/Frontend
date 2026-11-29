@@ -4,6 +4,7 @@ import { crearHandlersBeneficiarios } from './beneficiarios.ts'
 import { demora } from './demora.ts'
 import { crearHandlersInduccion } from './induccion.ts'
 import { crearHandlersReportes } from './reportes.ts'
+import { crearHandlersRetencion } from './retencion.ts'
 import { crearHandlersTurnos } from './turnos.ts'
 
 export const CLAVE_MOCK = 'Comedor123*'
@@ -75,4 +76,5 @@ export const handlers = [
   ...crearHandlersBeneficiarios(buscarPorToken),
   ...crearHandlersInduccion(buscarPorToken),
   ...crearHandlersTurnos(buscarPorToken),
+  ...crearHandlersRetencion(buscarPorToken),
 ]
