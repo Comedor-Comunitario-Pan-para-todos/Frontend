@@ -1,4 +1,4 @@
-import { formatearFechaYHora } from './formatearFechaYHora.ts'
+import { formatearFechaYHora } from '@/shared/ui/formatearFechaYHora.ts'
 
 interface LineaDeAuditoriaProps {
   readonly momento: string
