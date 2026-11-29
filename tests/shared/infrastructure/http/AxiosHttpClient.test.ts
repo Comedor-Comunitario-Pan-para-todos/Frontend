@@ -73,16 +73,16 @@ describe('AxiosHttpClient', () => {
       expect(autorizacion).toBeNull()
     })
 
-    it('envía el cuerpo como JSON', async () => {
+    it.each(['put', 'patch'] as const)('%s envía el cuerpo como JSON', async (metodo) => {
       let recibido: unknown
       servidor.use(
-        http.patch(URL_RECURSO, async ({ request }) => {
+        http[metodo](URL_RECURSO, async ({ request }) => {
           recibido = await request.json()
           return HttpResponse.json({})
         }),
       )
 
-      await crearCliente().patch('/recurso', { nombre: 'Ana' })
+      await crearCliente()[metodo]('/recurso', { nombre: 'Ana' })
 
       expect(recibido).toEqual({ nombre: 'Ana' })
     })

@@ -29,6 +29,7 @@ export interface ArchivoRecibido {
 export interface HttpClient {
   get<T = unknown>(ruta: string, opciones?: OpcionesPeticion<T>): Promise<T>
   post<T = unknown>(ruta: string, cuerpo?: unknown, opciones?: OpcionesPeticion<T>): Promise<T>
+  put<T = unknown>(ruta: string, cuerpo?: unknown, opciones?: OpcionesPeticion<T>): Promise<T>
   patch<T = unknown>(ruta: string, cuerpo?: unknown, opciones?: OpcionesPeticion<T>): Promise<T>
   delete<T = unknown>(ruta: string, opciones?: OpcionesPeticion<T>): Promise<T>
   /** `GET` de un archivo (PDF, Excel…): lo entrega como `Blob`, sin leerlo como JSON. */
