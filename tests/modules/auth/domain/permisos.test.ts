@@ -82,6 +82,15 @@ describe('tienePermiso', () => {
     )
   })
 
+  it.each<[Rol, boolean]>([
+    ['COORDINADORA', true],
+    ['VOLUNTARIO', false],
+    ['PRESIDENTE_JAC', false],
+    ['DONANTE', false],
+  ])('%s puede definir la retención de datos: %s', (rol, esperado) => {
+    expect(tienePermiso(usuarioConRol(rol), 'retencion.gestionar')).toBe(esperado)
+  })
+
   it('sin usuario no concede ningún permiso', () => {
     expect(tienePermiso(null, 'inicio.ver')).toBe(false)
   })
