@@ -3,6 +3,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { crearDependencias } from '@/app/dependencias.ts'
 import { reiniciarBeneficiariosMock } from '@/mocks/beneficiarios.ts'
 import { CLAVE_MOCK, handlers } from '@/mocks/handlers.ts'
+import {
+  DIAS_BASICOS_QUE_FALLAN_UNA_VEZ,
+  reiniciarRetencionMock,
+  vaciarRetencionMock,
+} from '@/mocks/retencion.ts'
 import { BeneficiarioDuplicado } from '@/modules/beneficiarios/domain/BeneficiarioDuplicado.ts'
 import { servidor } from '../mocks/servidor.ts'
 
@@ -163,5 +168,66 @@ describe('crearDependencias', () => {
         }),
       ).rejects.toBeInstanceOf(BeneficiarioDuplicado)
     })
+  })
+
+  describe('retención', () => {
+    async function entrarComo(email: string) {
+      reiniciarRetencionMock()
+      servidor.use(...handlers)
+      const dependencias = crearDependencias({ apiBaseUrl: '/api' })
+      await dependencias.iniciarSesion({ email, password: CLAVE_MOCK })
+      return dependencias
+    }
+
+    it('la Coordinadora cambia los plazos y el cambio queda en el historial', async () => {
+      const { consultarRetencion, definirPlazos } = await entrarComo(CREDENCIALES.email)
+
+      await definirPlazos({ diasBasicos: 1095, diasSensibles: 365 })
+
+      const { politica, historial } = await consultarRetencion()
+      expect(politica).toMatchObject({
+        diasBasicos: 1095,
+        diasSensibles: 365,
+        actualizadaPor: 'Coordinación de Prueba',
+      })
+      expect(historial[0]).toMatchObject({
+        tipo: 'CAMBIO',
+        operador: 'Coordinación de Prueba',
+        anterior: { diasBasicos: 730, diasSensibles: 365 },
+        vigente: { diasBasicos: 1095, diasSensibles: 365 },
+      })
+    })
+
+    it('define los plazos por primera vez', async () => {
+      const { consultarRetencion, definirPlazos } = await entrarComo(CREDENCIALES.email)
+      vaciarRetencionMock()
+      await expect(consultarRetencion()).resolves.toEqual({ politica: null, historial: [] })
+
+      await definirPlazos({ diasBasicos: 730, diasSensibles: 365 })
+
+      const { historial } = await consultarRetencion()
+      expect(historial).toMatchObject([{ tipo: 'CAMBIO', anterior: null }])
+    })
+
+    it('un fallo del servidor deja los plazos como estaban y se puede reintentar', async () => {
+      const { consultarRetencion, definirPlazos } = await entrarComo(CREDENCIALES.email)
+      const plazos = { diasBasicos: DIAS_BASICOS_QUE_FALLAN_UNA_VEZ, diasSensibles: 365 }
+
+      await expect(definirPlazos(plazos)).rejects.toMatchObject({ estado: 500 })
+      await expect(consultarRetencion()).resolves.toMatchObject({ politica: { diasBasicos: 730 } })
+
+      await expect(definirPlazos(plazos)).resolves.toMatchObject(plazos)
+    })
+
+    it.each(['voluntario@comedor.test', 'presidente@comedor.test', 'donante@comedor.test'])(
+      '%s no puede verla ni cambiarla',
+      async (email) => {
+        const { consultarRetencion, definirPlazos } = await entrarComo(email)
+        const plazos = { diasBasicos: 730, diasSensibles: 365 }
+
+        await expect(consultarRetencion()).rejects.toMatchObject({ estado: 403 })
+        await expect(definirPlazos(plazos)).rejects.toMatchObject({ estado: 403 })
+      },
+    )
   })
 })
