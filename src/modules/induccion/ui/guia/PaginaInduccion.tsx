@@ -9,9 +9,9 @@ import {
 } from '@/modules/induccion/domain/avanceInduccion.ts'
 import { textoDeMinutos, textoDeTemas } from '@/modules/induccion/ui/avance/textos.ts'
 import { useGuiaInduccion } from '@/modules/induccion/ui/avance/useGuiaInduccion.ts'
+import { AvisoCentrado } from '@/shared/ui/AvisoCentrado.tsx'
 import { Boton } from '@/shared/ui/Boton.tsx'
 import { useConstancia } from '@/shared/ui/constancia/contextoConstancia.ts'
-import { AvisoGuia } from './AvisoGuia.tsx'
 import { EsperaDeLaGuia } from './EsperaDeLaGuia.tsx'
 import { ModuloLecturaCard } from './ModuloLecturaCard.tsx'
 import { ProgresoInduccionBar } from './ProgresoInduccionBar.tsx'
@@ -47,10 +47,10 @@ function ContenidoGuia({ guia }: { readonly guia: GuiaInduccion }) {
 
   if (guia.modulos.length === 0) {
     return (
-      <AvisoGuia icono={BookOpen} tono="neutro" titulo="Todavía no hay temas">
+      <AvisoCentrado icono={BookOpen} tono="neutro" titulo="Todavía no hay temas">
         La coordinadora aún no ha cargado la guía. Mientras tanto, pídale que le explique lo básico
         antes de empezar.
-      </AvisoGuia>
+      </AvisoCentrado>
     )
   }
 
@@ -145,7 +145,7 @@ export function PaginaInduccion() {
       )}
 
       {guia.isError && (
-        <AvisoGuia
+        <AvisoCentrado
           icono={WifiOff}
           tono="peligro"
           titulo="No pudimos cargar la guía"
@@ -162,7 +162,7 @@ export function PaginaInduccion() {
           }
         >
           Revise su conexión a internet e inténtelo de nuevo.
-        </AvisoGuia>
+        </AvisoCentrado>
       )}
 
       {guia.data && <ContenidoGuia guia={guia.data} />}
