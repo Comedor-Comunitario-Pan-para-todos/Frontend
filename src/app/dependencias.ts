@@ -87,6 +87,15 @@ import {
 import { DescargaNavegador } from '@/modules/reportes/infrastructure/dispositivo/DescargaNavegador.ts'
 import { ExportacionHttpRepository } from '@/modules/reportes/infrastructure/http/ExportacionHttpRepository.ts'
 import {
+  crearConsultarRetencion,
+  type ConsultarRetencion,
+} from '@/modules/retencion/application/consultarRetencion.ts'
+import {
+  crearDefinirPlazos,
+  type DefinirPlazos,
+} from '@/modules/retencion/application/definirPlazos.ts'
+import { RetencionHttpRepository } from '@/modules/retencion/infrastructure/http/RetencionHttpRepository.ts'
+import {
   crearConsultarTurnosDeHoy,
   type ConsultarTurnosDeHoy,
 } from '@/modules/turnos/application/consultarTurnosDeHoy.ts'
@@ -124,6 +133,8 @@ export interface Dependencias {
   readonly prepararSoporte: PrepararSoporte
   readonly consultarTurnosDeHoy: ConsultarTurnosDeHoy
   readonly entregarTurno: EntregarTurno
+  readonly consultarRetencion: ConsultarRetencion
+  readonly definirPlazos: DefinirPlazos
 }
 
 export function crearDependencias({ apiBaseUrl }: Pick<Entorno, 'apiBaseUrl'>): Dependencias {
@@ -146,6 +157,7 @@ export function crearDependencias({ apiBaseUrl }: Pick<Entorno, 'apiBaseUrl'>): 
   const induccion = new InduccionHttpRepository(http)
   const exportaciones = new ExportacionHttpRepository(http)
   const turnos = new TurnosHttpRepository(http)
+  const retencion = new RetencionHttpRepository(http)
   const hoy = () => fechaDeHoy()
 
   return {
@@ -188,5 +200,7 @@ export function crearDependencias({ apiBaseUrl }: Pick<Entorno, 'apiBaseUrl'>): 
     prepararSoporte: crearPrepararSoporte({ foto: new FotoNavegador() }),
     consultarTurnosDeHoy: crearConsultarTurnosDeHoy({ repositorio: turnos }),
     entregarTurno: crearEntregarTurno({ repositorio: turnos }),
+    consultarRetencion: crearConsultarRetencion({ repositorio: retencion }),
+    definirPlazos: crearDefinirPlazos({ repositorio: retencion }),
   }
 }
