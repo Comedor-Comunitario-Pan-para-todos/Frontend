@@ -164,6 +164,26 @@ describe('gestión de usuarios', () => {
     expect(await screen.findByText('14 cuentas')).toBeInTheDocument()
   })
 
+  it('la Coordinadora llega desde el menú de la cabecera', async () => {
+    iniciarSesionDePrueba()
+    const enrutador = renderizarApp('/')
+    await screen.findByRole('heading', { name: 'Inicio' })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
+    await userEvent.click(
+      within(screen.getByRole('dialog')).getByRole('link', { name: /Gestión de usuarios/ }),
+    )
+
+    expect(await screen.findByText('14 cuentas')).toBeInTheDocument()
+    expect(enrutador.state.location.pathname).toBe('/cuentas')
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Abrir menú' })).toHaveAttribute(
+        'aria-current',
+        'true',
+      ),
+    )
+  })
+
   it('otro rol que entra por la dirección ve que no tiene acceso', async () => {
     iniciarSesionDePrueba(VOLUNTARIO)
     renderizarApp('/cuentas')

@@ -19,7 +19,11 @@ describe('permisos por rol', () => {
   })
 
   it.each([
-    ['Coordinadora', COORDINADORA, ['Inicio', 'Turnos', 'Beneficiarios', 'Inventario', 'Reportes']],
+    [
+      'Coordinadora',
+      COORDINADORA,
+      ['Inicio', 'Turnos', 'Beneficiarios', 'Inventario', 'Reportes', 'Gestión de usuarios'],
+    ],
     ['Presidente', PRESIDENTE, ['Inicio', 'Reportes']],
     ['Voluntario', VOLUNTARIO, ['Inicio', 'Turnos', 'Beneficiarios', 'Inventario']],
     ['Donante', DONANTE, ['Inicio', 'Aportes', 'Reportes']],
