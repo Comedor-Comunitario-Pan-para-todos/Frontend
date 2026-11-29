@@ -7,44 +7,9 @@ import {
   recientesPrimero,
   ultimaRevision,
 } from '@/modules/retencion/domain/historial.ts'
-import type {
-  CambioDePlazos,
-  PoliticaRetencion,
-  RevisionDiaria,
-} from '@/modules/retencion/domain/Retencion.ts'
-
-const CAMBIO: CambioDePlazos = {
-  tipo: 'CAMBIO',
-  id: 'cambio-1',
-  registradoEn: '2026-11-14T14:20:00.000Z',
-  operador: 'Lucía Rivera',
-  anterior: null,
-  vigente: { diasBasicos: 730, diasSensibles: 365 },
-}
-
-const REVISION_DEL_27: RevisionDiaria = {
-  tipo: 'REVISION',
-  id: 'revision-27',
-  registradoEn: '2026-11-27T07:00:00.000Z',
-  basicosEnVerificacion: 5,
-  sensiblesEnVerificacion: 11,
-}
-
-const REVISION_DEL_28: RevisionDiaria = {
-  ...REVISION_DEL_27,
-  id: 'revision-28',
-  registradoEn: '2026-11-28T07:00:00.000Z',
-  basicosEnVerificacion: 6,
-}
+import { CAMBIO, POLITICA, REVISION_DEL_27, REVISION_DEL_28 } from '../datosDePrueba.ts'
 
 const HISTORIAL = [REVISION_DEL_27, CAMBIO, REVISION_DEL_28]
-
-const POLITICA: PoliticaRetencion = {
-  diasBasicos: 730,
-  diasSensibles: 365,
-  actualizadaEn: CAMBIO.registradoEn,
-  actualizadaPor: 'Lucía Rivera',
-}
 
 describe('recientesPrimero', () => {
   it('ordena por fecha sin cambiar la lista original', () => {
