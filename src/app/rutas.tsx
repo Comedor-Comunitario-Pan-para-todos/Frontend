@@ -120,6 +120,15 @@ const PAGINAS_DE_MODULO: Readonly<Record<string, RouteObject[]>> = {
           },
           hydrateFallbackElement: <PantallaCarga />,
         },
+        {
+          path: 'cambiar',
+          lazy: async () => {
+            const { PaginaCambiarPlazos } =
+              await import('@/modules/retencion/ui/cambiar/PaginaCambiarPlazos.tsx')
+            return { Component: PaginaCambiarPlazos }
+          },
+          hydrateFallbackElement: <PantallaCarga />,
+        },
       ],
     },
   ],

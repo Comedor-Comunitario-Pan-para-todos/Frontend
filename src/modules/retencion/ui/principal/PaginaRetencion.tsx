@@ -1,4 +1,5 @@
-import { CalendarClock } from 'lucide-react'
+import { CalendarClock, Pencil } from 'lucide-react'
+import { Link } from 'react-router'
 import { ultimaRevision } from '@/modules/retencion/domain/historial.ts'
 import type { Retencion } from '@/modules/retencion/domain/Retencion.ts'
 import { CargaDeRetencion } from '@/modules/retencion/ui/retencion/CargaDeRetencion.tsx'
@@ -10,6 +11,18 @@ import { HistorialRetencion } from './HistorialRetencion.tsx'
 import { PlazosVigentes } from './PlazosVigentes.tsx'
 import { UltimaRevision } from './UltimaRevision.tsx'
 
+function EnlaceACambiar({ texto }: { readonly texto: string }) {
+  return (
+    <Link
+      to="/reportes/retencion/cambiar"
+      className="inline-flex min-h-cta w-full items-center justify-center gap-2 rounded-md bg-primary px-6 py-2 text-body-lg font-semibold text-on-primary shadow-primary transition duration-150 ease-press hover:bg-primary-hover active:translate-y-px active:scale-99 active:bg-primary-active md:w-auto md:self-end"
+    >
+      <Pencil aria-hidden="true" className="size-5" />
+      {texto}
+    </Link>
+  )
+}
+
 function SinPlazos() {
   return (
     <>
@@ -20,6 +33,7 @@ function SinPlazos() {
       <Alerta tipo="privacidad" titulo="Por qué definirlos">
         La Ley 1581 pide no guardar datos personales más tiempo del necesario.
       </Alerta>
+      <EnlaceACambiar texto="Definir plazos" />
     </>
   )
 }
@@ -30,6 +44,7 @@ function ContenidoRetencion({ retencion }: { readonly retencion: Retencion }) {
   return (
     <>
       <PlazosVigentes politica={retencion.politica} />
+      <EnlaceACambiar texto="Cambiar plazos" />
       <UltimaRevision politica={retencion.politica} revision={ultimaRevision(retencion)} />
       <HistorialRetencion historial={retencion.historial} />
     </>
