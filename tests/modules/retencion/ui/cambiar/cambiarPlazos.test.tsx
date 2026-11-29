@@ -250,6 +250,45 @@ describe('cambiar los plazos de retención', () => {
     })
   })
 
+  describe('si el servidor rechaza los datos', () => {
+    async function rechazarAlGuardar(usuario: ReturnType<typeof userEvent.setup>) {
+      servidor.use(
+        http.put('*/api/retencion', () =>
+          HttpResponse.json(
+            { statusCode: 400, message: ['password must be a string'], error: 'Bad Request' },
+            { status: 400 },
+          ),
+        ),
+      )
+      abrir()
+      await escribir(usuario, 'Datos básicos', '3')
+      await revisar(usuario)
+      await usuario.click(within(await dialogo()).getByRole('button', { name: 'Guardar plazos' }))
+      return screen.findByRole('alert')
+    }
+
+    it('avisa en la pantalla, sin el mensaje técnico ni «Reintentar»', async () => {
+      const usuario = userEvent.setup()
+
+      const alerta = await rechazarAlGuardar(usuario)
+
+      expect(alerta).toHaveTextContent('No se guardó el cambio')
+      expect(alerta).toHaveTextContent('Los plazos siguen como estaban.')
+      expect(screen.queryByText(/password/)).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Reintentar' })).not.toBeInTheDocument()
+      expect((await campo('Datos básicos')).getByRole('textbox')).toHaveValue('3')
+    })
+
+    it('al editar se retira el aviso', async () => {
+      const usuario = userEvent.setup()
+      await rechazarAlGuardar(usuario)
+
+      await escribir(usuario, 'Datos básicos', '4')
+
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    })
+  })
+
   it('si no cargan los plazos vigentes no muestra el formulario y permite reintentar', async () => {
     const usuario = userEvent.setup()
     let caido = true
