@@ -103,6 +103,25 @@ const PAGINAS_DE_MODULO: Readonly<Record<string, RouteObject[]>> = {
       },
       hydrateFallbackElement: <PantallaCarga />,
     },
+    {
+      path: 'retencion',
+      element: (
+        <ConPermiso permiso="retencion.gestionar" alternativa={<PaginaSinAcceso />}>
+          <Outlet />
+        </ConPermiso>
+      ),
+      children: [
+        {
+          index: true,
+          lazy: async () => {
+            const { PaginaRetencion } =
+              await import('@/modules/retencion/ui/principal/PaginaRetencion.tsx')
+            return { Component: PaginaRetencion }
+          },
+          hydrateFallbackElement: <PantallaCarga />,
+        },
+      ],
+    },
   ],
 }
 

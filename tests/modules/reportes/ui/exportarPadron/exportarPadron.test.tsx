@@ -250,13 +250,19 @@ describe('exportar el padrón para la Alcaldía', () => {
     ).toBeInTheDocument()
   })
 
-  it.each([
-    ['la Coordinadora', COORDINADORA],
-    ['el Donante', DONANTE],
-  ])('%s ve «Próximamente», sin el padrón', async (_rol, token) => {
-    abrirReportes(token)
+  it('el Donante ve «Próximamente», sin el padrón', async () => {
+    abrirReportes(DONANTE)
 
     expect(await screen.findByText('Este módulo estará disponible pronto.')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', { name: 'Padrón de beneficiarios' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('la Coordinadora ve sus reportes, sin el padrón', async () => {
+    abrirReportes(COORDINADORA)
+
+    expect(await screen.findByRole('link', { name: /Retención de datos/ })).toBeInTheDocument()
     expect(
       screen.queryByRole('heading', { name: 'Padrón de beneficiarios' }),
     ).not.toBeInTheDocument()
