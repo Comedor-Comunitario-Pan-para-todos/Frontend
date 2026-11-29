@@ -101,7 +101,7 @@ Responde **200** con la política guardada, con la misma forma que `politica`.
 
 | Estado | Cuándo | Qué hace el frontend |
 | :--- | :--- | :--- |
-| 400 | Un plazo no es válido o llega un campo que no conoce. | Constancia de fallo con el mensaje del servidor. |
+| 400 | Un plazo no es válido o llega un campo que no conoce. | Alerta en la pantalla, sin «Reintentar»: el formulario ya valida los plazos, así que repetirlo no lo arregla. El mensaje técnico del servidor no se muestra. |
 | 403 | El rol no puede. | Constancia de fallo. No cierra la sesión. |
 | 5xx o sin conexión | — | Constancia de fallo con «Reintentar» (`DESIGN.md`, 6.1). Lo escrito se conserva. |
 
@@ -116,7 +116,7 @@ Están en [Backend#70](https://github.com/Comedor-Comunitario-Pan-para-todos/Bac
 
 | Ajuste | Mientras no esté |
 | :--- | :--- |
-| Quitar `password` de `PUT /retencion` | **Guardar responde 400.** Consultar sí funciona. |
+| Quitar `password` de `PUT /retencion` | **Guardar responde 400** y se ve esa alerta. Consultar sí funciona. |
 | Enviar `actualizadaPorNombre` y `operadorNombre` | Se muestra «Coordinadora». |
 | Que las revisiones diarias no saquen los cambios del historial (hoy son 100 eventos en total) | En unos tres meses los cambios antiguos dejan de verse. |
 | Eliminación o desvinculación de lo que está en verificación (HU-23) | No afecta la pantalla. |
