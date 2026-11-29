@@ -26,7 +26,7 @@ const PAGINA: PaginaDeCuentas = {
 }
 
 function crearRepositorio(): CuentasRepository {
-  return { consultar: vi.fn().mockResolvedValue(PAGINA), crear: vi.fn() }
+  return { consultar: vi.fn().mockResolvedValue(PAGINA), crear: vi.fn(), editar: vi.fn() }
 }
 
 function criterios(filtro: Partial<FiltroCuentas> = {}) {

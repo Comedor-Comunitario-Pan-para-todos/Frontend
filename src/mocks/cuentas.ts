@@ -20,7 +20,9 @@ interface CuentaMock extends UsuarioBase {
   readonly updatedAt: string
 }
 
-type Identificar = (autorizacion: string | null) => { readonly rol: Rol } | undefined
+type Identificar = (
+  autorizacion: string | null,
+) => { readonly id: string; readonly rol: Rol } | undefined
 
 const OTRAS_CUENTAS: readonly UsuarioBase[] = [
   otra('ana.torres@comedor.test', 'Ana Torres', 'COORDINADORA'),
@@ -69,6 +71,26 @@ function erroresDeCreacion(cuerpo: Record<string, unknown>): string[] {
   return errores
 }
 
+const CAMPOS_EDICION = ['email', 'nombreCompleto', 'rol']
+
+function erroresDeEdicion(cuerpo: Record<string, unknown>): string[] {
+  const errores = camposDesconocidos(cuerpo, CAMPOS_EDICION)
+  if ('email' in cuerpo && !CORREO.test(texto(cuerpo.email))) {
+    errores.push('El correo electrónico no es válido')
+  }
+  if ('nombreCompleto' in cuerpo && texto(cuerpo.nombreCompleto) === '') {
+    errores.push('El nombre completo es requerido')
+  }
+  if ('rol' in cuerpo && !ROLES.some((rol) => rol === cuerpo.rol)) {
+    errores.push('El rol especificado no es válido')
+  }
+  return errores
+}
+
+function quedaOtraCoordinadora(excepto: string): boolean {
+  return cuentas.some((c) => c.id !== excepto && c.activo && c.rol === 'COORDINADORA')
+}
+
 function numero(valor: string | null, porDefecto: number): number {
   const leido = Number(valor ?? porDefecto)
   return Number.isInteger(leido) && leido > 0 ? leido : porDefecto
@@ -86,6 +108,10 @@ export function crearHandlersCuentas(
     if (!usuario) return errorNest(401, 'Unauthorized', 'Unauthorized')
     if (usuario.rol !== 'COORDINADORA') return errorNest(403, 'Forbidden resource', 'Forbidden')
     return null
+  }
+
+  function correoRepetido() {
+    return errorNest(409, 'Ya existe un usuario con este correo electrónico', 'Conflict')
   }
 
   return [
@@ -128,9 +154,7 @@ export function crearHandlersCuentas(
       const errores = erroresDeCreacion(cuerpo)
       if (errores.length > 0) return solicitudInvalida(errores)
       const email = texto(cuerpo.email).toLowerCase()
-      if (cuentas.some((cuenta) => cuenta.email === email)) {
-        return errorNest(409, 'Ya existe un usuario con este correo electrónico', 'Conflict')
-      }
+      if (cuentas.some((cuenta) => cuenta.email === email)) return correoRepetido()
 
       const ahora = new Date().toISOString()
       const nueva: CuentaMock = {
@@ -144,6 +168,47 @@ export function crearHandlersCuentas(
       }
       cuentas = [nueva, ...cuentas]
       return HttpResponse.json(nueva, { status: 201 })
+    }),
+
+    http.patch('*/usuarios/:id', async ({ request, params }) => {
+      await demora()
+      const rechazo = rechazoDeAcceso(request)
+      if (rechazo) return rechazo
+
+      const id = String(params.id)
+      const cuenta = cuentas.find((c) => c.id === id)
+      if (!cuenta) return errorNest(404, `Usuario con ID ${id} no encontrado`, 'Not Found')
+      const cuerpo = (await request.json()) as Record<string, unknown>
+      const errores = erroresDeEdicion(cuerpo)
+      if (errores.length > 0) return solicitudInvalida(errores)
+
+      const email = 'email' in cuerpo ? texto(cuerpo.email).toLowerCase() : cuenta.email
+      if (email !== cuenta.email && cuentas.some((c) => c.email === email)) {
+        return correoRepetido()
+      }
+      const rol = 'rol' in cuerpo ? (cuerpo.rol as Rol) : cuenta.rol
+      if (rol !== cuenta.rol) {
+        if (identificar(request.headers.get('Authorization'))?.id === id) {
+          return solicitudInvalida('No puedes cambiar tu propio rol')
+        }
+        if (cuenta.rol === 'COORDINADORA' && cuenta.activo && !quedaOtraCoordinadora(id)) {
+          return errorNest(
+            409,
+            'Debe existir al menos una COORDINADORA activa en el sistema',
+            'Conflict',
+          )
+        }
+      }
+
+      const editada: CuentaMock = {
+        ...cuenta,
+        email,
+        nombreCompleto: texto(cuerpo.nombreCompleto) || cuenta.nombreCompleto,
+        rol,
+        updatedAt: new Date().toISOString(),
+      }
+      cuentas = cuentas.map((c) => (c.id === id ? editada : c))
+      return HttpResponse.json(editada)
     }),
   ]
 }

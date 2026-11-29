@@ -1,11 +1,13 @@
 import { LoaderCircle, UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import { useAuth } from '@/modules/auth/index.ts'
+import type { Cuenta } from '@/modules/cuentas/domain/Cuenta.ts'
 import { Alerta } from '@/shared/ui/Alerta.tsx'
 import { Boton } from '@/shared/ui/Boton.tsx'
 import { HojaInferior } from '@/shared/ui/HojaInferior.tsx'
 import { mensajeDeError } from '@/shared/ui/mensajeDeError.ts'
 import { FormularioCrearCuenta } from '../crear/FormularioCrearCuenta.tsx'
+import { FormularioEditarCuenta } from '../editar/FormularioEditarCuenta.tsx'
 import { BuscadorCuentas } from './BuscadorCuentas.tsx'
 import { FilaCuenta } from './FilaCuenta.tsx'
 import { FiltrosCuentas } from './FiltrosCuentas.tsx'
@@ -13,6 +15,8 @@ import { Paginacion } from './Paginacion.tsx'
 import { useCuentas, type ListaDeCuentas } from './useCuentas.ts'
 
 const FILAS_DE_ESPERA = [1, 2, 3, 4]
+
+type Hoja = { readonly tipo: 'crear' } | { readonly tipo: 'editar'; readonly cuenta: Cuenta }
 
 function describir({ estado, buscando, pagina, textoBuscado, conFiltros }: ListaDeCuentas): string {
   if (estado === 'error') return ''
@@ -45,7 +49,12 @@ function EsperaDeCuentas() {
   )
 }
 
-function TablaDeCuentas({ lista }: { readonly lista: ListaDeCuentas }) {
+interface TablaDeCuentasProps {
+  readonly lista: ListaDeCuentas
+  readonly alEditar: (cuenta: Cuenta) => void
+}
+
+function TablaDeCuentas({ lista, alEditar }: TablaDeCuentasProps) {
   const { usuario } = useAuth()
   const { pagina, buscando } = lista
   if (!pagina || pagina.cuentas.length === 0) return null
@@ -63,11 +72,17 @@ function TablaDeCuentas({ lista }: { readonly lista: ListaDeCuentas }) {
           <span className="w-80 shrink-0">Persona</span>
           <span className="w-40 shrink-0">Rol</span>
           <span className="w-28 shrink-0">Estado</span>
-          <span>Última modificación</span>
+          <span className="w-48 shrink-0">Última modificación</span>
+          <span className="ml-auto">Acciones</span>
         </div>
         <ul className="flex flex-col gap-3 lg:gap-0 lg:divide-y lg:divide-hairline">
           {pagina.cuentas.map((cuenta) => (
-            <FilaCuenta key={cuenta.id} cuenta={cuenta} esPropia={cuenta.id === usuario?.id} />
+            <FilaCuenta
+              key={cuenta.id}
+              cuenta={cuenta}
+              esPropia={cuenta.id === usuario?.id}
+              alEditar={() => alEditar(cuenta)}
+            />
           ))}
         </ul>
       </div>
@@ -85,8 +100,9 @@ export function PaginaCuentas() {
   const lista = useCuentas()
   const descripcion = describir(lista)
   const sinResultados = lista.estado === 'listo' && !lista.buscando && lista.pagina?.total === 0
-  const [creando, setCreando] = useState(false)
-  const cerrarCreacion = () => setCreando(false)
+  const { usuario } = useAuth()
+  const [hoja, setHoja] = useState<Hoja | null>(null)
+  const cerrarHoja = () => setHoja(null)
 
   return (
     <div className="mx-auto flex w-full max-w-wide flex-col gap-6">
@@ -97,7 +113,7 @@ export function PaginaCuentas() {
             Quién puede entrar al sistema y con qué rol.
           </p>
         </div>
-        <Boton onClick={() => setCreando(true)} className="w-full md:w-auto">
+        <Boton onClick={() => setHoja({ tipo: 'crear' })} className="w-full md:w-auto">
           <UserPlus aria-hidden="true" className="size-5" />
           Crear cuenta
         </Boton>
@@ -138,7 +154,12 @@ export function PaginaCuentas() {
           </>
         )}
 
-        {lista.estado === 'listo' && <TablaDeCuentas lista={lista} />}
+        {lista.estado === 'listo' && (
+          <TablaDeCuentas
+            lista={lista}
+            alEditar={(cuenta) => setHoja({ tipo: 'editar', cuenta })}
+          />
+        )}
 
         {sinResultados && lista.conFiltros && (
           <Boton variante="secundario" onClick={lista.quitarFiltros} className="md:self-start">
@@ -147,8 +168,19 @@ export function PaginaCuentas() {
         )}
       </section>
 
-      <HojaInferior abierta={creando} titulo="Crear cuenta" alCerrar={cerrarCreacion}>
-        <FormularioCrearCuenta alTerminar={cerrarCreacion} />
+      <HojaInferior
+        abierta={hoja !== null}
+        titulo={hoja?.tipo === 'editar' ? 'Editar cuenta' : 'Crear cuenta'}
+        alCerrar={cerrarHoja}
+      >
+        {hoja?.tipo === 'crear' && <FormularioCrearCuenta alTerminar={cerrarHoja} />}
+        {hoja?.tipo === 'editar' && (
+          <FormularioEditarCuenta
+            cuenta={hoja.cuenta}
+            esPropia={hoja.cuenta.id === usuario?.id}
+            alTerminar={cerrarHoja}
+          />
+        )}
       </HojaInferior>
     </div>
   )

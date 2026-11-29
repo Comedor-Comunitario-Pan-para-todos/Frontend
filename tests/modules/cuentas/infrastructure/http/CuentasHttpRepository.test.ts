@@ -49,7 +49,7 @@ const NUEVA = {
   contrasenaTemporal: 'Temporal2026',
 } as const
 
-function responderCreacion(respuesta: JsonBodyType, estado: number) {
+function responderConCuerpo(respuesta: JsonBodyType, estado: number) {
   const recibida: { metodo?: string; url?: URL; cuerpo?: unknown } = {}
   servidor.use(
     http.all('*/api/usuarios*', async ({ request }) => {
@@ -127,7 +127,7 @@ describe('CuentasHttpRepository', () => {
   })
 
   it('crear envía POST /usuarios con la contraseña como password y devuelve la cuenta', async () => {
-    const recibida = responderCreacion(DTO_ANA, 201)
+    const recibida = responderConCuerpo(DTO_ANA, 201)
 
     const cuenta = await repositorio.crear(NUEVA)
 
@@ -143,17 +143,63 @@ describe('CuentasHttpRepository', () => {
   })
 
   it('un 409 al crear se convierte en CorreoEnUso', async () => {
-    responderCreacion({ statusCode: 409, message: 'Ya existe', error: 'Conflict' }, 409)
+    responderConCuerpo(
+      {
+        statusCode: 409,
+        message: 'Ya existe un usuario con este correo electrónico',
+        error: 'Conflict',
+      },
+      409,
+    )
 
     await expect(repositorio.crear(NUEVA)).rejects.toBeInstanceOf(CorreoEnUso)
   })
 
   it('otros errores al crear llegan sin cambiar', async () => {
-    responderCreacion({ statusCode: 500, message: 'Error' }, 500)
+    responderConCuerpo({ statusCode: 500, message: 'Error' }, 500)
 
     const error = await repositorio.crear(NUEVA).catch((capturado: unknown) => capturado)
 
     expect(error).not.toBeInstanceOf(CorreoEnUso)
     expect(esErrorApi(error)).toBe(true)
+  })
+
+  it('editar envía PATCH /usuarios/:id con los cambios', async () => {
+    const recibida = responderConCuerpo(DTO_ANA, 200)
+
+    const cuenta = await repositorio.editar('c-1', { rol: 'VOLUNTARIO' })
+
+    expect(recibida.metodo).toBe('PATCH')
+    expect(recibida.url?.pathname).toBe('/api/usuarios/c-1')
+    expect(recibida.cuerpo).toEqual({ rol: 'VOLUNTARIO' })
+    expect(cuenta).toMatchObject({ id: 'c-1' })
+  })
+
+  it('un 409 por correo al editar se convierte en CorreoEnUso', async () => {
+    responderConCuerpo(
+      { statusCode: 409, message: 'Ya existe un usuario con este correo electrónico' },
+      409,
+    )
+
+    await expect(repositorio.editar('c-1', { email: 'x@y.co' })).rejects.toBeInstanceOf(CorreoEnUso)
+  })
+
+  it('un 409 por la última Coordinadora llega sin cambiar, con su mensaje', async () => {
+    responderConCuerpo(
+      {
+        statusCode: 409,
+        message: 'Debe existir al menos una COORDINADORA activa en el sistema',
+      },
+      409,
+    )
+
+    const error = await repositorio
+      .editar('c-1', { rol: 'VOLUNTARIO' })
+      .catch((capturado: unknown) => capturado)
+
+    expect(error).not.toBeInstanceOf(CorreoEnUso)
+    expect(esErrorApi(error) && error.mensajesServidor).toEqual([
+      'Debe existir al menos una COORDINADORA activa en el sistema',
+    ])
   })
 })

@@ -9,7 +9,7 @@ import {
   CAMPOS_INICIALES,
   esquemaCrearCuenta,
   type CamposCrearCuenta,
-} from './esquemaCrearCuenta.ts'
+} from '../formulario/esquemaCuenta.ts'
 
 export function useCrearCuenta(alTerminar: () => void) {
   const { crearCuenta } = useDependencias()

@@ -1,8 +1,5 @@
-import type { Rol } from '@/modules/auth/domain/Usuario.ts'
+import type { DatosDeCuenta } from './DatosDeCuenta.ts'
 
-export interface NuevaCuenta {
-  readonly nombreCompleto: string
-  readonly email: string
-  readonly rol: Rol
+export interface NuevaCuenta extends DatosDeCuenta {
   readonly contrasenaTemporal: string
 }

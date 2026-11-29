@@ -1,11 +1,13 @@
-import { Ban, CircleCheck } from 'lucide-react'
+import { Ban, CircleCheck, Pencil } from 'lucide-react'
 import { NOMBRE_DE_ROL } from '@/modules/auth/domain/nombreDeRol.ts'
 import type { Cuenta } from '@/modules/cuentas/domain/Cuenta.ts'
+import { Boton } from '@/shared/ui/Boton.tsx'
 import { formatearFechaYHora } from '@/shared/ui/formatearFechaYHora.ts'
 
 interface FilaCuentaProps {
   readonly cuenta: Cuenta
   readonly esPropia: boolean
+  readonly alEditar: () => void
 }
 
 function iniciales(nombre: string): string {
@@ -29,7 +31,7 @@ function EstadoCuenta({ activa }: { readonly activa: boolean }) {
   )
 }
 
-export function FilaCuenta({ cuenta, esPropia }: FilaCuentaProps) {
+export function FilaCuenta({ cuenta, esPropia, alEditar }: FilaCuentaProps) {
   const { nombreCompleto, email, rol, activa, actualizadaEn } = cuenta
 
   return (
@@ -59,11 +61,21 @@ export function FilaCuenta({ cuenta, esPropia }: FilaCuentaProps) {
         <span className="lg:w-28 lg:shrink-0">
           <EstadoCuenta activa={activa} />
         </span>
-        <span className="text-label text-ink-muted lg:text-ink-secondary">
+        <span className="text-label text-ink-muted lg:w-48 lg:shrink-0 lg:text-ink-secondary">
           <span className="lg:sr-only">Modificada el </span>
           <span className="font-mono">{formatearFechaYHora(actualizadaEn)}</span>
         </span>
       </div>
+
+      <Boton
+        variante="secundario"
+        onClick={alEditar}
+        aria-label={esPropia ? undefined : `Editar a ${nombreCompleto}`}
+        className="lg:ml-auto"
+      >
+        <Pencil aria-hidden="true" className="size-5" />
+        {esPropia ? 'Editar mis datos' : 'Editar'}
+      </Boton>
     </li>
   )
 }
