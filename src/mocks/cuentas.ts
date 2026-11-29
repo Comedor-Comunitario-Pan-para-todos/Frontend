@@ -1,8 +1,9 @@
 import { http, HttpResponse } from 'msw'
-import type { Rol } from '@/modules/auth/domain/Usuario.ts'
+import { ROLES, type Rol } from '@/modules/auth/domain/Usuario.ts'
 import { demora } from './demora.ts'
-import { esCargaDePagina } from './lecturaDePeticion.ts'
-import { errorNest } from './respuestasNest.ts'
+import { esCargaDePagina, texto } from './lecturaDePeticion.ts'
+import { nuevoId } from './nuevoId.ts'
+import { camposDesconocidos, errorNest, solicitudInvalida } from './respuestasNest.ts'
 
 // Simula el módulo `usuarios` del backend en memoria; al recargar vuelve al inicio.
 
@@ -47,6 +48,27 @@ function conFechas(usuario: UsuarioBase, posicion: number): CuentaMock {
   return { ...usuario, createdAt: haceDias(60 - posicion), updatedAt: haceDias(posicion % 9) }
 }
 
+const CAMPOS_CREACION = ['email', 'password', 'nombreCompleto', 'rol']
+const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+let semilla: readonly CuentaMock[] = []
+let cuentas: CuentaMock[] = []
+
+export function reiniciarCuentasMock(): void {
+  cuentas = [...semilla]
+}
+
+function erroresDeCreacion(cuerpo: Record<string, unknown>): string[] {
+  const errores = camposDesconocidos(cuerpo, CAMPOS_CREACION)
+  if (!CORREO.test(texto(cuerpo.email))) errores.push('El correo electrónico no es válido')
+  if (typeof cuerpo.password !== 'string' || cuerpo.password.length < 8) {
+    errores.push('La contraseña debe tener al menos 8 caracteres')
+  }
+  if (texto(cuerpo.nombreCompleto) === '') errores.push('El nombre completo es requerido')
+  if (!ROLES.some((rol) => rol === cuerpo.rol)) errores.push('El rol especificado no es válido')
+  return errores
+}
+
 function numero(valor: string | null, porDefecto: number): number {
   const leido = Number(valor ?? porDefecto)
   return Number.isInteger(leido) && leido > 0 ? leido : porDefecto
@@ -56,7 +78,8 @@ export function crearHandlersCuentas(
   identificar: Identificar,
   usuariosDeLogin: readonly UsuarioBase[],
 ) {
-  const cuentas = [...usuariosDeLogin, ...OTRAS_CUENTAS].map(conFechas)
+  semilla = [...usuariosDeLogin, ...OTRAS_CUENTAS].map(conFechas)
+  reiniciarCuentasMock()
 
   function rechazoDeAcceso(request: Request) {
     const usuario = identificar(request.headers.get('Authorization'))
@@ -94,6 +117,33 @@ export function crearHandlersCuentas(
           totalPages: Math.ceil(filtradas.length / limite),
         },
       })
+    }),
+
+    http.post('*/usuarios', async ({ request }) => {
+      await demora()
+      const rechazo = rechazoDeAcceso(request)
+      if (rechazo) return rechazo
+
+      const cuerpo = (await request.json()) as Record<string, unknown>
+      const errores = erroresDeCreacion(cuerpo)
+      if (errores.length > 0) return solicitudInvalida(errores)
+      const email = texto(cuerpo.email).toLowerCase()
+      if (cuentas.some((cuenta) => cuenta.email === email)) {
+        return errorNest(409, 'Ya existe un usuario con este correo electrónico', 'Conflict')
+      }
+
+      const ahora = new Date().toISOString()
+      const nueva: CuentaMock = {
+        id: nuevoId(),
+        email,
+        nombreCompleto: texto(cuerpo.nombreCompleto),
+        rol: cuerpo.rol as Rol,
+        activo: true,
+        createdAt: ahora,
+        updatedAt: ahora,
+      }
+      cuentas = [nueva, ...cuentas]
+      return HttpResponse.json(nueva, { status: 201 })
     }),
   ]
 }

@@ -3,9 +3,13 @@ import type {
   CuentasRepository,
   PaginaDeCuentas,
 } from '@/modules/cuentas/application/ports/CuentasRepository.ts'
+import type { Cuenta } from '@/modules/cuentas/domain/Cuenta.ts'
+import { CorreoEnUso } from '@/modules/cuentas/domain/CorreoEnUso.ts'
+import type { NuevaCuenta } from '@/modules/cuentas/domain/NuevaCuenta.ts'
+import { esErrorApi } from '@/shared/application/errores/ErrorApi.ts'
 import type { HttpClient } from '@/shared/infrastructure/http/HttpClient.ts'
-import { aParametrosDeConsulta } from './peticionesCuentas.ts'
-import { esquemaPaginaDeCuentas } from './respuestasCuentas.ts'
+import { aCuerpoDeCreacion, aParametrosDeConsulta } from './peticionesCuentas.ts'
+import { esquemaCuenta, esquemaPaginaDeCuentas } from './respuestasCuentas.ts'
 
 const RUTA = '/usuarios'
 
@@ -22,5 +26,13 @@ export class CuentasHttpRepository implements CuentasRepository {
       params: aParametrosDeConsulta(criterios),
       signal,
     })
+  }
+
+  async crear(cuenta: NuevaCuenta): Promise<Cuenta> {
+    try {
+      return await this.#http.post(RUTA, aCuerpoDeCreacion(cuenta), { esquema: esquemaCuenta })
+    } catch (error) {
+      throw esErrorApi(error) && error.tipo === 'conflicto' ? new CorreoEnUso(error) : error
+    }
   }
 }

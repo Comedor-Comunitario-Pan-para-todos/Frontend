@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { reiniciarCuentasMock } from '@/mocks/cuentas.ts'
 import { handlers } from '@/mocks/handlers.ts'
 import { iniciarSesionDePrueba, renderizarApp } from '../../../../app/renderizarApp.tsx'
 import { servidor } from '../../../../mocks/servidor.ts'
@@ -35,6 +36,7 @@ async function buscar(texto: string) {
 describe('gestión de usuarios', () => {
   beforeEach(() => {
     localStorage.clear()
+    reiniciarCuentasMock()
     servidor.use(...handlers)
   })
 

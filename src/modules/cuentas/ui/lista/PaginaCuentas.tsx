@@ -1,8 +1,11 @@
-import { LoaderCircle } from 'lucide-react'
+import { LoaderCircle, UserPlus } from 'lucide-react'
+import { useState } from 'react'
 import { useAuth } from '@/modules/auth/index.ts'
 import { Alerta } from '@/shared/ui/Alerta.tsx'
 import { Boton } from '@/shared/ui/Boton.tsx'
+import { HojaInferior } from '@/shared/ui/HojaInferior.tsx'
 import { mensajeDeError } from '@/shared/ui/mensajeDeError.ts'
+import { FormularioCrearCuenta } from '../crear/FormularioCrearCuenta.tsx'
 import { BuscadorCuentas } from './BuscadorCuentas.tsx'
 import { FilaCuenta } from './FilaCuenta.tsx'
 import { FiltrosCuentas } from './FiltrosCuentas.tsx'
@@ -82,12 +85,22 @@ export function PaginaCuentas() {
   const lista = useCuentas()
   const descripcion = describir(lista)
   const sinResultados = lista.estado === 'listo' && !lista.buscando && lista.pagina?.total === 0
+  const [creando, setCreando] = useState(false)
+  const cerrarCreacion = () => setCreando(false)
 
   return (
     <div className="mx-auto flex w-full max-w-wide flex-col gap-6">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-heading font-semibold text-ink">Gestión de usuarios</h1>
-        <p className="text-body text-ink-secondary">Quién puede entrar al sistema y con qué rol.</p>
+      <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div className="flex flex-col gap-2">
+          <h1 className="text-heading font-semibold text-ink">Gestión de usuarios</h1>
+          <p className="text-body text-ink-secondary">
+            Quién puede entrar al sistema y con qué rol.
+          </p>
+        </div>
+        <Boton onClick={() => setCreando(true)} className="w-full md:w-auto">
+          <UserPlus aria-hidden="true" className="size-5" />
+          Crear cuenta
+        </Boton>
       </header>
 
       <div className="flex flex-col gap-3 md:flex-row md:items-end">
@@ -133,6 +146,10 @@ export function PaginaCuentas() {
           </Boton>
         )}
       </section>
+
+      <HojaInferior abierta={creando} titulo="Crear cuenta" alCerrar={cerrarCreacion}>
+        <FormularioCrearCuenta alTerminar={cerrarCreacion} />
+      </HojaInferior>
     </div>
   )
 }

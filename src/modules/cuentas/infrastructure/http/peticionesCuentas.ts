@@ -1,4 +1,5 @@
 import type { CriteriosCuentas } from '@/modules/cuentas/application/ports/CuentasRepository.ts'
+import type { NuevaCuenta } from '@/modules/cuentas/domain/NuevaCuenta.ts'
 import type { ParametrosConsulta } from '@/shared/infrastructure/http/HttpClient.ts'
 
 export function aParametrosDeConsulta({
@@ -15,4 +16,8 @@ export function aParametrosDeConsulta({
     rol: rol ?? undefined,
     activo: estado === 'todas' ? undefined : estado === 'activas',
   }
+}
+
+export function aCuerpoDeCreacion({ nombreCompleto, email, rol, contrasenaTemporal }: NuevaCuenta) {
+  return { nombreCompleto, email, rol, password: contrasenaTemporal }
 }

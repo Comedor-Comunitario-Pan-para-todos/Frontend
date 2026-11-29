@@ -99,6 +99,7 @@ import {
   crearConsultarCuentas,
   type ConsultarCuentas,
 } from '@/modules/cuentas/application/consultarCuentas.ts'
+import { crearCrearCuenta, type CrearCuenta } from '@/modules/cuentas/application/crearCuenta.ts'
 import { CuentasHttpRepository } from '@/modules/cuentas/infrastructure/http/CuentasHttpRepository.ts'
 import {
   crearConsultarTurnosDeHoy,
@@ -141,6 +142,7 @@ export interface Dependencias {
   readonly consultarRetencion: ConsultarRetencion
   readonly definirPlazos: DefinirPlazos
   readonly consultarCuentas: ConsultarCuentas
+  readonly crearCuenta: CrearCuenta
 }
 
 export function crearDependencias({ apiBaseUrl }: Pick<Entorno, 'apiBaseUrl'>): Dependencias {
@@ -210,5 +212,6 @@ export function crearDependencias({ apiBaseUrl }: Pick<Entorno, 'apiBaseUrl'>): 
     consultarRetencion: crearConsultarRetencion({ repositorio: retencion }),
     definirPlazos: crearDefinirPlazos({ repositorio: retencion }),
     consultarCuentas: crearConsultarCuentas({ repositorio: cuentas }),
+    crearCuenta: crearCrearCuenta({ repositorio: cuentas }),
   }
 }

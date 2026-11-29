@@ -1,8 +1,10 @@
-import { http, HttpResponse } from 'msw'
+import { http, HttpResponse, type JsonBodyType } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
 import type { CriteriosCuentas } from '@/modules/cuentas/application/ports/CuentasRepository.ts'
+import { CorreoEnUso } from '@/modules/cuentas/domain/CorreoEnUso.ts'
 import { FILTRO_INICIAL } from '@/modules/cuentas/domain/filtroCuentas.ts'
 import { CuentasHttpRepository } from '@/modules/cuentas/infrastructure/http/CuentasHttpRepository.ts'
+import { esErrorApi } from '@/shared/application/errores/ErrorApi.ts'
 import { AxiosHttpClient } from '@/shared/infrastructure/http/AxiosHttpClient.ts'
 import { servidor } from '../../../../mocks/servidor.ts'
 
@@ -35,6 +37,26 @@ function responder() {
         data: [DTO_ANA],
         meta: { total: 21, page: 3, limit: 10, totalPages: 3 },
       })
+    }),
+  )
+  return recibida
+}
+
+const NUEVA = {
+  nombreCompleto: 'Ana Torres',
+  email: 'ana.torres@comedor.test',
+  rol: 'COORDINADORA',
+  contrasenaTemporal: 'Temporal2026',
+} as const
+
+function responderCreacion(respuesta: JsonBodyType, estado: number) {
+  const recibida: { metodo?: string; url?: URL; cuerpo?: unknown } = {}
+  servidor.use(
+    http.all('*/api/usuarios*', async ({ request }) => {
+      recibida.metodo = request.method
+      recibida.url = new URL(request.url)
+      recibida.cuerpo = await request.json()
+      return HttpResponse.json(respuesta, { status: estado })
     }),
   )
   return recibida
@@ -102,5 +124,36 @@ describe('CuentasHttpRepository', () => {
     controlador.abort()
 
     await expect(repositorio.consultar(CRITERIOS, controlador.signal)).rejects.toThrow()
+  })
+
+  it('crear envía POST /usuarios con la contraseña como password y devuelve la cuenta', async () => {
+    const recibida = responderCreacion(DTO_ANA, 201)
+
+    const cuenta = await repositorio.crear(NUEVA)
+
+    expect(recibida.metodo).toBe('POST')
+    expect(recibida.url?.pathname).toBe('/api/usuarios')
+    expect(recibida.cuerpo).toEqual({
+      nombreCompleto: 'Ana Torres',
+      email: 'ana.torres@comedor.test',
+      rol: 'COORDINADORA',
+      password: 'Temporal2026',
+    })
+    expect(cuenta).toMatchObject({ id: 'c-1', activa: false })
+  })
+
+  it('un 409 al crear se convierte en CorreoEnUso', async () => {
+    responderCreacion({ statusCode: 409, message: 'Ya existe', error: 'Conflict' }, 409)
+
+    await expect(repositorio.crear(NUEVA)).rejects.toBeInstanceOf(CorreoEnUso)
+  })
+
+  it('otros errores al crear llegan sin cambiar', async () => {
+    responderCreacion({ statusCode: 500, message: 'Error' }, 500)
+
+    const error = await repositorio.crear(NUEVA).catch((capturado: unknown) => capturado)
+
+    expect(error).not.toBeInstanceOf(CorreoEnUso)
+    expect(esErrorApi(error)).toBe(true)
   })
 })
