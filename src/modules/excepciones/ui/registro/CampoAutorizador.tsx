@@ -1,6 +1,6 @@
 import { RotateCw } from 'lucide-react'
 import type { ComponentProps } from 'react'
-import type { Autorizador } from '@/modules/excepciones/domain/ExcepcionEntrega.ts'
+import type { Autorizador } from '@/shared/domain/Autorizador.ts'
 import { Alerta } from '@/shared/ui/Alerta.tsx'
 import { Boton } from '@/shared/ui/Boton.tsx'
 import { CampoSeleccion } from '@/shared/ui/CampoSeleccion.tsx'

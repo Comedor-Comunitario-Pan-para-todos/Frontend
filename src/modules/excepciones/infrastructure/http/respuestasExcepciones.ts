@@ -1,10 +1,10 @@
 import { z } from 'zod'
 import {
   TIPOS_DE_EXCEPCION,
-  type Autorizador,
   type ExcepcionEntrega,
   type RegistroDeExcepcion,
 } from '@/modules/excepciones/domain/ExcepcionEntrega.ts'
+import type { Autorizador } from '@/shared/domain/Autorizador.ts'
 
 // Contrato del módulo `excepciones-entrega` del backend (Backend#40). `autorizadores` es la
 // consulta que se le pidió: hoy el voluntario no tiene de dónde sacar la lista de Coordinadoras.

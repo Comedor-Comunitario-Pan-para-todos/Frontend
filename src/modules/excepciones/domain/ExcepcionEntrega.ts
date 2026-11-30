@@ -1,13 +1,9 @@
+import type { Autorizador } from '@/shared/domain/Autorizador.ts'
+
 export const TIPOS_DE_EXCEPCION = ['RACION_EXTRA', 'MERCADO_LLEVAR'] as const
 
 /** Lo que se entrega de más: una ración o un mercado para llevar (RF-07, HU-19). */
 export type TipoExcepcion = (typeof TIPOS_DE_EXCEPCION)[number]
-
-/** Coordinadora que puede autorizar una excepción: solo lo que se muestra al elegirla. */
-export interface Autorizador {
-  readonly id: string
-  readonly nombreCompleto: string
-}
 
 /** Turno de la fila al que pertenece la excepción: solo lo que se muestra en la lista. */
 export interface TurnoDeLaExcepcion {

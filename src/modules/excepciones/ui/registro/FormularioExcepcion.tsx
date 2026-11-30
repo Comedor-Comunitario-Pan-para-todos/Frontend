@@ -1,10 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
-import {
-  TIPOS_DE_EXCEPCION,
-  type Autorizador,
-} from '@/modules/excepciones/domain/ExcepcionEntrega.ts'
+import { TIPOS_DE_EXCEPCION } from '@/modules/excepciones/domain/ExcepcionEntrega.ts'
 import { LARGO_MAXIMO_JUSTIFICACION } from '@/modules/excepciones/domain/reglasDeExcepcion.ts'
+import type { Autorizador } from '@/shared/domain/Autorizador.ts'
 import { Alerta } from '@/shared/ui/Alerta.tsx'
 import { Boton } from '@/shared/ui/Boton.tsx'
 import { CampoAreaTexto } from '@/shared/ui/CampoAreaTexto.tsx'
