@@ -120,6 +120,15 @@ import { crearCrearCuenta, type CrearCuenta } from '@/modules/cuentas/applicatio
 import { crearEditarCuenta, type EditarCuenta } from '@/modules/cuentas/application/editarCuenta.ts'
 import { CuentasHttpRepository } from '@/modules/cuentas/infrastructure/http/CuentasHttpRepository.ts'
 import {
+  crearConsultarInventario,
+  type ConsultarInventario,
+} from '@/modules/inventario/application/consultarInventario.ts'
+import {
+  crearRegistrarLote,
+  type RegistrarLote,
+} from '@/modules/inventario/application/registrarLote.ts'
+import { InventarioHttpRepository } from '@/modules/inventario/infrastructure/http/InventarioHttpRepository.ts'
+import {
   crearConsultarTurnosDeHoy,
   type ConsultarTurnosDeHoy,
 } from '@/modules/turnos/application/consultarTurnosDeHoy.ts'
@@ -166,6 +175,8 @@ export interface Dependencias {
   readonly crearCuenta: CrearCuenta
   readonly editarCuenta: EditarCuenta
   readonly cambiarEstadoCuenta: CambiarEstadoCuenta
+  readonly consultarInventario: ConsultarInventario
+  readonly registrarLote: RegistrarLote
 }
 
 export function crearDependencias({ apiBaseUrl }: Pick<Entorno, 'apiBaseUrl'>): Dependencias {
@@ -191,6 +202,7 @@ export function crearDependencias({ apiBaseUrl }: Pick<Entorno, 'apiBaseUrl'>): 
   const excepciones = new ExcepcionesHttpRepository(http)
   const retencion = new RetencionHttpRepository(http)
   const cuentas = new CuentasHttpRepository(http)
+  const inventario = new InventarioHttpRepository(http)
   const hoy = () => fechaDeHoy()
 
   return {
@@ -242,5 +254,7 @@ export function crearDependencias({ apiBaseUrl }: Pick<Entorno, 'apiBaseUrl'>): 
     crearCuenta: crearCrearCuenta({ repositorio: cuentas }),
     editarCuenta: crearEditarCuenta({ repositorio: cuentas }),
     cambiarEstadoCuenta: crearCambiarEstadoCuenta({ repositorio: cuentas }),
+    consultarInventario: crearConsultarInventario({ repositorio: inventario }),
+    registrarLote: crearRegistrarLote({ repositorio: inventario, hoy }),
   }
 }

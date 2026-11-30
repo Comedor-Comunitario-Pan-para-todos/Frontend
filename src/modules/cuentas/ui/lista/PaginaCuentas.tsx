@@ -4,16 +4,16 @@ import { useAuth } from '@/modules/auth/index.ts'
 import type { Cuenta } from '@/modules/cuentas/domain/Cuenta.ts'
 import { Alerta } from '@/shared/ui/Alerta.tsx'
 import { Boton } from '@/shared/ui/Boton.tsx'
+import { Buscador } from '@/shared/ui/Buscador.tsx'
 import { HojaInferior } from '@/shared/ui/HojaInferior.tsx'
 import { mensajeDeError } from '@/shared/ui/mensajeDeError.ts'
+import { Paginacion } from '@/shared/ui/Paginacion.tsx'
 import { FormularioCrearCuenta } from '../crear/FormularioCrearCuenta.tsx'
 import { FormularioEditarCuenta } from '../editar/FormularioEditarCuenta.tsx'
 import { ConfirmarDesactivacion } from '../estado/ConfirmarDesactivacion.tsx'
 import { useReactivarCuenta } from '../estado/useReactivarCuenta.ts'
-import { BuscadorCuentas } from './BuscadorCuentas.tsx'
 import { FilaCuenta } from './FilaCuenta.tsx'
 import { FiltrosCuentas } from './FiltrosCuentas.tsx'
-import { Paginacion } from './Paginacion.tsx'
 import { useCuentas, type ListaDeCuentas } from './useCuentas.ts'
 
 const FILAS_DE_ESPERA = [1, 2, 3, 4]
@@ -99,6 +99,7 @@ function TablaDeCuentas({ lista, alAbrir }: TablaDeCuentasProps) {
       </div>
 
       <Paginacion
+        etiqueta="Páginas de cuentas"
         pagina={pagina.pagina}
         totalPaginas={pagina.totalPaginas}
         alCambiar={lista.irAPagina}
@@ -132,7 +133,12 @@ export function PaginaCuentas() {
 
       <div className="flex flex-col gap-3 md:flex-row md:items-end">
         <div className="md:flex-1">
-          <BuscadorCuentas valor={lista.texto} alCambiar={lista.cambiarTexto} />
+          <Buscador
+            etiqueta="Buscar cuenta"
+            placeholder="Nombre o correo"
+            valor={lista.texto}
+            alCambiar={lista.cambiarTexto}
+          />
         </div>
         <FiltrosCuentas lista={lista} />
       </div>

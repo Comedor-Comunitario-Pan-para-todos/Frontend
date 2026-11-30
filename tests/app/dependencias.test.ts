@@ -3,12 +3,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { crearDependencias } from '@/app/dependencias.ts'
 import { reiniciarBeneficiariosMock } from '@/mocks/beneficiarios.ts'
 import { CLAVE_MOCK, handlers } from '@/mocks/handlers.ts'
+import { reiniciarInventarioMock } from '@/mocks/inventario.ts'
 import {
   DIAS_BASICOS_QUE_FALLAN_UNA_VEZ,
   reiniciarRetencionMock,
   vaciarRetencionMock,
 } from '@/mocks/retencion.ts'
 import { BeneficiarioDuplicado } from '@/modules/beneficiarios/domain/BeneficiarioDuplicado.ts'
+import { CodigoDeLoteEnUso } from '@/modules/inventario/domain/CodigoDeLoteEnUso.ts'
+import { FILTRO_INICIAL } from '@/modules/inventario/domain/filtroInventario.ts'
+import { diasParaVencer, DIAS_DE_ALERTA } from '@/modules/inventario/domain/vencimiento.ts'
+import { fechaDeHoy } from '@/shared/domain/fechaDeHoy.ts'
 import { servidor } from '../mocks/servidor.ts'
 
 const USUARIO = {
@@ -229,5 +234,87 @@ describe('crearDependencias', () => {
         await expect(definirPlazos(plazos)).rejects.toMatchObject({ estado: 403 })
       },
     )
+  })
+
+  describe('inventario', () => {
+    async function entrarComo(email: string) {
+      reiniciarInventarioMock()
+      servidor.use(...handlers)
+      const dependencias = crearDependencias({ apiBaseUrl: '/api' })
+      await dependencias.iniciarSesion({ email, password: CLAVE_MOCK })
+      return dependencias
+    }
+
+    const LOTE = {
+      insumo: ' Fríjol  bola roja ',
+      categoria: 'Granos y cereales',
+      cantidad: 15,
+      unidad: 'KG',
+      fechaRecepcion: fechaDeHoy(),
+      fechaVencimiento: '2099-01-01',
+      codigo: null,
+      donante: null,
+      observaciones: null,
+    } as const
+
+    it('lista los lotes en orden FEFO: primero los que vencen antes', async () => {
+      const { consultarInventario } = await entrarComo('voluntario@comedor.test')
+
+      const { lotes } = await consultarInventario()
+
+      const vencimientos = lotes.map((lote) => lote.fechaVencimiento)
+      expect(vencimientos).toEqual(vencimientos.toSorted())
+    })
+
+    it('el voluntario registra un lote y aparece al buscarlo, con código asignado', async () => {
+      const { consultarInventario, registrarLote } = await entrarComo('voluntario@comedor.test')
+
+      const lote = await registrarLote(LOTE)
+      const { lotes } = await consultarInventario({ ...FILTRO_INICIAL, busqueda: 'fríjol' })
+
+      expect(lote).toMatchObject({
+        insumo: 'Fríjol bola roja',
+        cantidadActual: 15,
+        estado: 'DISPONIBLE',
+        fechaVencimiento: '2099-01-01',
+      })
+      expect(lote.codigo).toMatch(/^LOT-\d{4}-FRIJ-0001$/)
+      expect(lotes).toEqual([lote])
+    })
+
+    it('un código de lote repetido lanza CodigoDeLoteEnUso', async () => {
+      const { registrarLote } = await entrarComo('coordinadora@comedor.test')
+      await registrarLote({ ...LOTE, codigo: 'LOT-PROPIO-01' })
+
+      await expect(registrarLote({ ...LOTE, codigo: 'LOT-PROPIO-01' })).rejects.toBeInstanceOf(
+        CodigoDeLoteEnUso,
+      )
+    })
+
+    it('los próximos a vencer están dentro de los días de alerta y no han vencido', async () => {
+      const { consultarInventario } = await entrarComo('coordinadora@comedor.test')
+
+      const { lotes } = await consultarInventario({ ...FILTRO_INICIAL, soloProximosAVencer: true })
+
+      expect(lotes.length).toBeGreaterThan(0)
+      for (const lote of lotes) {
+        const dias = diasParaVencer(lote.fechaVencimiento, fechaDeHoy())
+        expect(dias).toBeGreaterThanOrEqual(0)
+        expect(dias).toBeLessThanOrEqual(DIAS_DE_ALERTA)
+      }
+    })
+
+    it('el Presidente de la JAC consulta el inventario pero no registra lotes', async () => {
+      const { consultarInventario, registrarLote } = await entrarComo('presidente@comedor.test')
+
+      await expect(consultarInventario()).resolves.toMatchObject({ pagina: 1 })
+      await expect(registrarLote(LOTE)).rejects.toMatchObject({ estado: 403 })
+    })
+
+    it('el donante no ve el inventario', async () => {
+      const { consultarInventario } = await entrarComo('donante@comedor.test')
+
+      await expect(consultarInventario()).rejects.toMatchObject({ estado: 403 })
+    })
   })
 })

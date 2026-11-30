@@ -1,13 +1,15 @@
 import { Search, X } from 'lucide-react'
 import { useRef } from 'react'
-import { CampoTexto } from '@/shared/ui/CampoTexto.tsx'
+import { CampoTexto } from './CampoTexto.tsx'
 
-interface BuscadorCuentasProps {
+interface BuscadorProps {
+  readonly etiqueta: string
+  readonly placeholder: string
   readonly valor: string
   readonly alCambiar: (valor: string) => void
 }
 
-export function BuscadorCuentas({ valor, alCambiar }: BuscadorCuentasProps) {
+export function Buscador({ etiqueta, placeholder, valor, alCambiar }: BuscadorProps) {
   const campo = useRef<HTMLInputElement>(null)
 
   function borrar() {
@@ -19,8 +21,8 @@ export function BuscadorCuentas({ valor, alCambiar }: BuscadorCuentasProps) {
     <div role="search">
       <CampoTexto
         ref={campo}
-        etiqueta="Buscar cuenta"
-        placeholder="Nombre o correo"
+        etiqueta={etiqueta}
+        placeholder={placeholder}
         role="searchbox"
         enterKeyHint="search"
         autoComplete="off"

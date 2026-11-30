@@ -12,6 +12,8 @@ export type Permiso =
   /** Aprobar o revocar al tutor de un menor y autorizar el uso de su imagen (RF-21). */
   | 'beneficiarios.gestionarTutor'
   | 'inventario.ver'
+  /** Registrar los lotes que llegan a bodega (RF-08). */
+  | 'inventario.registrar'
   | 'aportes.ver'
   | 'reportes.ver'
   /** Leer la guía de inducción y marcar los temas leídos (RF-15). */
@@ -32,6 +34,7 @@ const MATRIZ: Record<Permiso, readonly Rol[]> = {
   'beneficiarios.actualizarDatosSensibles': ['COORDINADORA'],
   'beneficiarios.gestionarTutor': ['COORDINADORA'],
   'inventario.ver': ['COORDINADORA', 'VOLUNTARIO'],
+  'inventario.registrar': ['COORDINADORA', 'VOLUNTARIO'],
   'aportes.ver': ['DONANTE'],
   'reportes.ver': ['COORDINADORA', 'PRESIDENTE_JAC', 'DONANTE'],
   'induccion.ver': ['COORDINADORA', 'VOLUNTARIO'],
