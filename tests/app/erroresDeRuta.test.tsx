@@ -5,11 +5,13 @@ import { handlers } from '@/mocks/handlers.ts'
 import { servidor } from '../mocks/servidor.ts'
 import { iniciarSesionDePrueba, renderizarApp as renderizarEn } from './renderizarApp.tsx'
 
+const DONANTE = 'mock-token.mock-4'
+
 const fallos = vi.hoisted(() => ({ falloEnMenu: false }))
 
 vi.mock('@/app/paginas/PaginaProximamente.tsx', () => ({
   PaginaProximamente: ({ modulo }: { readonly modulo: string }) => {
-    if (modulo === 'Inventario') throw new Error('Fallo de prueba')
+    if (modulo === 'Aportes') throw new Error('Fallo de prueba')
     return <h1>{modulo}</h1>
   },
 }))
@@ -39,15 +41,16 @@ describe('errores de ruta', () => {
   })
 
   it('si falla una pantalla conserva el menú y permite salir a otro módulo', async () => {
-    renderizarEn('/inventario')
+    iniciarSesionDePrueba(DONANTE)
+    renderizarEn('/aportes')
 
     expect(
       await screen.findByRole('heading', { name: 'No pudimos mostrar esta pantalla' }),
     ).toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole('link', { name: 'Turnos' }))
+    await userEvent.click(screen.getByRole('link', { name: 'Inicio' }))
 
-    expect(await screen.findByRole('heading', { name: 'Turnos de hoy' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Inicio' })).toBeInTheDocument()
   })
 
   it('si falla el layout muestra el error sin menú', async () => {

@@ -94,6 +94,17 @@ const PAGINAS_DE_MODULO: Readonly<Record<string, RouteObject[]>> = {
       ],
     },
   ],
+  '/inventario': [
+    {
+      index: true,
+      lazy: async () => {
+        const { PaginaInventario } =
+          await import('@/modules/inventario/ui/lista/PaginaInventario.tsx')
+        return { Component: PaginaInventario }
+      },
+      hydrateFallbackElement: <PantallaCarga />,
+    },
+  ],
   '/reportes': [
     {
       index: true,
