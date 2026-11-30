@@ -14,7 +14,8 @@ async function abrirCuentas() {
 }
 
 async function editar(nombre: string) {
-  await userEvent.click(screen.getByRole('button', { name: `Editar a ${nombre}` }))
+  await userEvent.click(screen.getByRole('button', { name: `Acciones de ${nombre}` }))
+  await userEvent.click(screen.getByRole('menuitem', { name: 'Editar' }))
   return screen.getByRole('dialog', { name: 'Editar cuenta' })
 }
 
@@ -55,7 +56,10 @@ describe('editar cuenta', () => {
   it('en la cuenta propia se editan los datos pero el rol queda fijo', async () => {
     await abrirCuentas()
     await userEvent.click(screen.getByRole('button', { name: 'Siguiente' }))
-    await userEvent.click(await screen.findByRole('button', { name: 'Editar mis datos' }))
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Acciones de Coordinación de Prueba' }),
+    )
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Editar mis datos' }))
     const hoja = screen.getByRole('dialog', { name: 'Editar cuenta' })
 
     expect(within(hoja).queryAllByRole('radio')).toHaveLength(0)

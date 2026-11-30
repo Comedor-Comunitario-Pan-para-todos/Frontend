@@ -15,7 +15,13 @@ const ANA: Cuenta = {
 const EDITADA: Cuenta = { ...ANA, rol: 'VOLUNTARIO' }
 
 function crearRepositorio(): CuentasRepository {
-  return { consultar: vi.fn(), crear: vi.fn(), editar: vi.fn().mockResolvedValue(EDITADA) }
+  return {
+    consultar: vi.fn(),
+    crear: vi.fn(),
+    editar: vi.fn().mockResolvedValue(EDITADA),
+    desactivar: vi.fn(),
+    activar: vi.fn(),
+  }
 }
 
 const DATOS_DE_ANA = { nombreCompleto: ANA.nombreCompleto, email: ANA.email, rol: ANA.rol }

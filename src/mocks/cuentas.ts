@@ -91,6 +91,16 @@ function quedaOtraCoordinadora(excepto: string): boolean {
   return cuentas.some((c) => c.id !== excepto && c.activo && c.rol === 'COORDINADORA')
 }
 
+function noEncontrada(id: string) {
+  return errorNest(404, `Usuario con ID ${id} no encontrado`, 'Not Found')
+}
+
+function cambiarEstado(cuenta: CuentaMock, activo: boolean): CuentaMock {
+  const cambiada = { ...cuenta, activo, updatedAt: new Date().toISOString() }
+  cuentas = cuentas.map((c) => (c.id === cuenta.id ? cambiada : c))
+  return cambiada
+}
+
 function numero(valor: string | null, porDefecto: number): number {
   const leido = Number(valor ?? porDefecto)
   return Number.isInteger(leido) && leido > 0 ? leido : porDefecto
@@ -112,6 +122,10 @@ export function crearHandlersCuentas(
 
   function correoRepetido() {
     return errorNest(409, 'Ya existe un usuario con este correo electrónico', 'Conflict')
+  }
+
+  function ultimaCoordinadora() {
+    return errorNest(409, 'Debe existir al menos una COORDINADORA activa en el sistema', 'Conflict')
   }
 
   return [
@@ -177,7 +191,7 @@ export function crearHandlersCuentas(
 
       const id = String(params.id)
       const cuenta = cuentas.find((c) => c.id === id)
-      if (!cuenta) return errorNest(404, `Usuario con ID ${id} no encontrado`, 'Not Found')
+      if (!cuenta) return noEncontrada(id)
       const cuerpo = (await request.json()) as Record<string, unknown>
       const errores = erroresDeEdicion(cuerpo)
       if (errores.length > 0) return solicitudInvalida(errores)
@@ -192,11 +206,7 @@ export function crearHandlersCuentas(
           return solicitudInvalida('No puedes cambiar tu propio rol')
         }
         if (cuenta.rol === 'COORDINADORA' && cuenta.activo && !quedaOtraCoordinadora(id)) {
-          return errorNest(
-            409,
-            'Debe existir al menos una COORDINADORA activa en el sistema',
-            'Conflict',
-          )
+          return ultimaCoordinadora()
         }
       }
 
@@ -209,6 +219,34 @@ export function crearHandlersCuentas(
       }
       cuentas = cuentas.map((c) => (c.id === id ? editada : c))
       return HttpResponse.json(editada)
+    }),
+
+    http.patch('*/usuarios/:id/desactivar', async ({ request, params }) => {
+      await demora()
+      const rechazo = rechazoDeAcceso(request)
+      if (rechazo) return rechazo
+
+      const id = String(params.id)
+      if (identificar(request.headers.get('Authorization'))?.id === id) {
+        return solicitudInvalida('No puedes desactivar tu propia cuenta')
+      }
+      const cuenta = cuentas.find((c) => c.id === id)
+      if (!cuenta) return noEncontrada(id)
+      if (cuenta.activo && cuenta.rol === 'COORDINADORA' && !quedaOtraCoordinadora(id)) {
+        return ultimaCoordinadora()
+      }
+      return HttpResponse.json(cambiarEstado(cuenta, false))
+    }),
+
+    http.patch('*/usuarios/:id/activar', async ({ request, params }) => {
+      await demora()
+      const rechazo = rechazoDeAcceso(request)
+      if (rechazo) return rechazo
+
+      const id = String(params.id)
+      const cuenta = cuentas.find((c) => c.id === id)
+      if (!cuenta) return noEncontrada(id)
+      return HttpResponse.json(cambiarEstado(cuenta, true))
     }),
   ]
 }

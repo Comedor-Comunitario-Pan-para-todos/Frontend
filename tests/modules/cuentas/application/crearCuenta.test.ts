@@ -13,7 +13,13 @@ const CREADA: Cuenta = {
 }
 
 function crearRepositorio(): CuentasRepository {
-  return { consultar: vi.fn(), crear: vi.fn().mockResolvedValue(CREADA), editar: vi.fn() }
+  return {
+    consultar: vi.fn(),
+    crear: vi.fn().mockResolvedValue(CREADA),
+    editar: vi.fn(),
+    desactivar: vi.fn(),
+    activar: vi.fn(),
+  }
 }
 
 describe('crearCuenta', () => {

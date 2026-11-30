@@ -18,4 +18,6 @@ export interface CuentasRepository {
   consultar(criterios: CriteriosCuentas, signal?: AbortSignal): Promise<PaginaDeCuentas>
   crear(cuenta: NuevaCuenta): Promise<Cuenta>
   editar(id: string, cambios: Partial<DatosDeCuenta>): Promise<Cuenta>
+  desactivar(id: string): Promise<Cuenta>
+  activar(id: string): Promise<Cuenta>
 }

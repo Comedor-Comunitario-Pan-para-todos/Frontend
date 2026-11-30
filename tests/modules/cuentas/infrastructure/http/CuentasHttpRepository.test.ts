@@ -55,7 +55,8 @@ function responderConCuerpo(respuesta: JsonBodyType, estado: number) {
     http.all('*/api/usuarios*', async ({ request }) => {
       recibida.metodo = request.method
       recibida.url = new URL(request.url)
-      recibida.cuerpo = await request.json()
+      const cuerpo = await request.text()
+      recibida.cuerpo = cuerpo === '' ? undefined : JSON.parse(cuerpo)
       return HttpResponse.json(respuesta, { status: estado })
     }),
   )
@@ -201,5 +202,19 @@ describe('CuentasHttpRepository', () => {
     expect(esErrorApi(error) && error.mensajesServidor).toEqual([
       'Debe existir al menos una COORDINADORA activa en el sistema',
     ])
+  })
+
+  it.each([
+    ['desactivar', '/api/usuarios/c-1/desactivar'],
+    ['activar', '/api/usuarios/c-1/activar'],
+  ] as const)('%s envía PATCH %s sin cuerpo y devuelve la cuenta', async (accion, ruta) => {
+    const recibida = responderConCuerpo(DTO_ANA, 200)
+
+    const cuenta = await repositorio[accion]('c-1')
+
+    expect(recibida.metodo).toBe('PATCH')
+    expect(recibida.url?.pathname).toBe(ruta)
+    expect(recibida.cuerpo).toBeUndefined()
+    expect(cuenta).toMatchObject({ id: 'c-1', activa: false })
   })
 })

@@ -1,13 +1,16 @@
-import { Ban, CircleCheck, Pencil } from 'lucide-react'
+import { Ban, CircleCheck, Pencil, UserCheck, UserX } from 'lucide-react'
 import { NOMBRE_DE_ROL } from '@/modules/auth/domain/nombreDeRol.ts'
 import type { Cuenta } from '@/modules/cuentas/domain/Cuenta.ts'
-import { Boton } from '@/shared/ui/Boton.tsx'
 import { formatearFechaYHora } from '@/shared/ui/formatearFechaYHora.ts'
+import { MenuAcciones, type OpcionMenu } from '@/shared/ui/MenuAcciones.tsx'
 
 interface FilaCuentaProps {
   readonly cuenta: Cuenta
   readonly esPropia: boolean
+  readonly reactivando: boolean
   readonly alEditar: () => void
+  readonly alDesactivar: () => void
+  readonly alReactivar: () => void
 }
 
 function iniciales(nombre: string): string {
@@ -31,12 +34,28 @@ function EstadoCuenta({ activa }: { readonly activa: boolean }) {
   )
 }
 
-export function FilaCuenta({ cuenta, esPropia, alEditar }: FilaCuentaProps) {
+export function FilaCuenta({
+  cuenta,
+  esPropia,
+  reactivando,
+  alEditar,
+  alDesactivar,
+  alReactivar,
+}: FilaCuentaProps) {
   const { nombreCompleto, email, rol, activa, actualizadaEn } = cuenta
+  const editar: OpcionMenu = {
+    etiqueta: esPropia ? 'Editar mis datos' : 'Editar',
+    Icono: Pencil,
+    alElegir: alEditar,
+  }
+  const cambiarEstado: OpcionMenu = activa
+    ? { etiqueta: 'Desactivar', Icono: UserX, tono: 'peligro', alElegir: alDesactivar }
+    : { etiqueta: 'Reactivar', Icono: UserCheck, tono: 'exito', alElegir: alReactivar }
+  const opciones = esPropia ? [editar] : [editar, cambiarEstado]
 
   return (
-    <li className="flex flex-col gap-3 rounded-lg border border-hairline bg-surface p-4 shadow-card lg:flex-row lg:items-center lg:gap-4 lg:rounded-none lg:border-0 lg:px-6 lg:py-3 lg:shadow-none">
-      <div className="flex min-w-0 items-center gap-3 lg:w-80 lg:shrink-0">
+    <li className="relative flex flex-col gap-3 rounded-lg border border-hairline bg-surface p-4 shadow-card xl:flex-row xl:items-center xl:gap-4 xl:rounded-none xl:border-0 xl:bg-transparent xl:px-6 xl:py-3 xl:shadow-none">
+      <div className="flex min-w-0 items-center gap-3 pr-12 xl:flex-1 xl:pr-0">
         <span
           aria-hidden="true"
           className={`flex size-10 shrink-0 items-center justify-center rounded-md text-label font-medium ${activa ? 'bg-primary-soft text-primary' : 'bg-surface-subtle text-ink-secondary'}`}
@@ -52,30 +71,23 @@ export function FilaCuenta({ cuenta, esPropia, alEditar }: FilaCuentaProps) {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 lg:contents">
-        <span className="lg:w-40 lg:shrink-0">
-          <span className="inline-flex rounded-pill bg-surface-subtle px-3 py-1 text-label font-medium text-ink-secondary">
-            {NOMBRE_DE_ROL[rol]}
-          </span>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 xl:w-72 xl:shrink-0">
+        <span className="inline-flex rounded-pill bg-surface-subtle px-3 py-1 text-label font-medium text-ink-secondary">
+          {NOMBRE_DE_ROL[rol]}
         </span>
-        <span className="lg:w-28 lg:shrink-0">
-          <EstadoCuenta activa={activa} />
-        </span>
-        <span className="text-label text-ink-muted lg:w-48 lg:shrink-0 lg:text-ink-secondary">
-          <span className="lg:sr-only">Modificada el </span>
-          <span className="font-mono">{formatearFechaYHora(actualizadaEn)}</span>
+        <EstadoCuenta activa={activa} />
+        <span className="text-label text-ink-muted">
+          Modificada el <span className="font-mono">{formatearFechaYHora(actualizadaEn)}</span>
         </span>
       </div>
 
-      <Boton
-        variante="secundario"
-        onClick={alEditar}
-        aria-label={esPropia ? undefined : `Editar a ${nombreCompleto}`}
-        className="lg:ml-auto"
-      >
-        <Pencil aria-hidden="true" className="size-5" />
-        {esPropia ? 'Editar mis datos' : 'Editar'}
-      </Boton>
+      <div className="absolute top-2 right-2 xl:static xl:w-touch xl:shrink-0">
+        <MenuAcciones
+          etiqueta={`Acciones de ${nombreCompleto}`}
+          cargando={reactivando}
+          opciones={opciones}
+        />
+      </div>
     </li>
   )
 }

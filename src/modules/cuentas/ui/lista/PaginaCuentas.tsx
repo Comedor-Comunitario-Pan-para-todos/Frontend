@@ -8,6 +8,8 @@ import { HojaInferior } from '@/shared/ui/HojaInferior.tsx'
 import { mensajeDeError } from '@/shared/ui/mensajeDeError.ts'
 import { FormularioCrearCuenta } from '../crear/FormularioCrearCuenta.tsx'
 import { FormularioEditarCuenta } from '../editar/FormularioEditarCuenta.tsx'
+import { ConfirmarDesactivacion } from '../estado/ConfirmarDesactivacion.tsx'
+import { useReactivarCuenta } from '../estado/useReactivarCuenta.ts'
 import { BuscadorCuentas } from './BuscadorCuentas.tsx'
 import { FilaCuenta } from './FilaCuenta.tsx'
 import { FiltrosCuentas } from './FiltrosCuentas.tsx'
@@ -16,7 +18,14 @@ import { useCuentas, type ListaDeCuentas } from './useCuentas.ts'
 
 const FILAS_DE_ESPERA = [1, 2, 3, 4]
 
-type Hoja = { readonly tipo: 'crear' } | { readonly tipo: 'editar'; readonly cuenta: Cuenta }
+type Hoja =
+  { readonly tipo: 'crear' } | { readonly tipo: 'editar' | 'desactivar'; readonly cuenta: Cuenta }
+
+const TITULO_DE_HOJA: Record<Hoja['tipo'], string> = {
+  crear: 'Crear cuenta',
+  editar: 'Editar cuenta',
+  desactivar: 'Desactivar cuenta',
+}
 
 function describir({ estado, buscando, pagina, textoBuscado, conFiltros }: ListaDeCuentas): string {
   if (estado === 'error') return ''
@@ -51,11 +60,12 @@ function EsperaDeCuentas() {
 
 interface TablaDeCuentasProps {
   readonly lista: ListaDeCuentas
-  readonly alEditar: (cuenta: Cuenta) => void
+  readonly alAbrir: (hoja: Hoja) => void
 }
 
-function TablaDeCuentas({ lista, alEditar }: TablaDeCuentasProps) {
+function TablaDeCuentas({ lista, alAbrir }: TablaDeCuentasProps) {
   const { usuario } = useAuth()
+  const { reactivar, idReactivando } = useReactivarCuenta()
   const { pagina, buscando } = lista
   if (!pagina || pagina.cuentas.length === 0) return null
 
@@ -63,25 +73,26 @@ function TablaDeCuentas({ lista, alEditar }: TablaDeCuentasProps) {
     <>
       <div
         aria-busy={buscando || undefined}
-        className={`transition-opacity duration-150 lg:overflow-hidden lg:rounded-lg lg:border lg:border-hairline lg:bg-surface lg:shadow-card ${buscando ? 'opacity-60' : ''}`}
+        className={`transition-opacity duration-150 xl:rounded-lg xl:border xl:border-hairline xl:bg-surface xl:shadow-card ${buscando ? 'opacity-60' : ''}`}
       >
         <div
           aria-hidden="true"
-          className="hidden gap-4 bg-surface-subtle px-6 py-3 text-label font-medium text-ink-secondary lg:flex"
+          className="hidden gap-4 rounded-t-lg bg-surface-subtle px-6 py-3 text-label font-medium text-ink-secondary xl:flex"
         >
-          <span className="w-80 shrink-0">Persona</span>
-          <span className="w-40 shrink-0">Rol</span>
-          <span className="w-28 shrink-0">Estado</span>
-          <span className="w-48 shrink-0">Última modificación</span>
-          <span className="ml-auto">Acciones</span>
+          <span className="min-w-0 flex-1">Persona</span>
+          <span className="w-72 shrink-0">Rol y estado</span>
+          <span className="w-touch shrink-0" />
         </div>
-        <ul className="flex flex-col gap-3 lg:gap-0 lg:divide-y lg:divide-hairline">
+        <ul className="flex flex-col gap-3 md:grid md:grid-cols-2 xl:flex xl:gap-0 xl:divide-y xl:divide-hairline">
           {pagina.cuentas.map((cuenta) => (
             <FilaCuenta
               key={cuenta.id}
               cuenta={cuenta}
               esPropia={cuenta.id === usuario?.id}
-              alEditar={() => alEditar(cuenta)}
+              reactivando={idReactivando === cuenta.id}
+              alEditar={() => alAbrir({ tipo: 'editar', cuenta })}
+              alDesactivar={() => alAbrir({ tipo: 'desactivar', cuenta })}
+              alReactivar={() => reactivar(cuenta)}
             />
           ))}
         </ul>
@@ -154,12 +165,7 @@ export function PaginaCuentas() {
           </>
         )}
 
-        {lista.estado === 'listo' && (
-          <TablaDeCuentas
-            lista={lista}
-            alEditar={(cuenta) => setHoja({ tipo: 'editar', cuenta })}
-          />
-        )}
+        {lista.estado === 'listo' && <TablaDeCuentas lista={lista} alAbrir={setHoja} />}
 
         {sinResultados && lista.conFiltros && (
           <Boton variante="secundario" onClick={lista.quitarFiltros} className="md:self-start">
@@ -170,7 +176,7 @@ export function PaginaCuentas() {
 
       <HojaInferior
         abierta={hoja !== null}
-        titulo={hoja?.tipo === 'editar' ? 'Editar cuenta' : 'Crear cuenta'}
+        titulo={hoja ? TITULO_DE_HOJA[hoja.tipo] : ''}
         alCerrar={cerrarHoja}
       >
         {hoja?.tipo === 'crear' && <FormularioCrearCuenta alTerminar={cerrarHoja} />}
@@ -180,6 +186,9 @@ export function PaginaCuentas() {
             esPropia={hoja.cuenta.id === usuario?.id}
             alTerminar={cerrarHoja}
           />
+        )}
+        {hoja?.tipo === 'desactivar' && (
+          <ConfirmarDesactivacion cuenta={hoja.cuenta} alTerminar={cerrarHoja} />
         )}
       </HojaInferior>
     </div>

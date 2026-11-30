@@ -54,4 +54,12 @@ export class CuentasHttpRepository implements CuentasRepository {
       throw comoCorreoEnUso(error)
     }
   }
+
+  desactivar(id: string): Promise<Cuenta> {
+    return this.#http.patch(`${rutaDe(id)}/desactivar`, undefined, { esquema: esquemaCuenta })
+  }
+
+  activar(id: string): Promise<Cuenta> {
+    return this.#http.patch(`${rutaDe(id)}/activar`, undefined, { esquema: esquemaCuenta })
+  }
 }
