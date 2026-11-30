@@ -8,6 +8,7 @@ import {
   usePadron,
   type Beneficiario,
 } from '@/modules/beneficiarios/index.ts'
+import { ExcepcionDelTurno } from '@/modules/excepciones/index.ts'
 import { esJornadaNoDisponible } from '@/modules/turnos/domain/JornadaNoDisponible.ts'
 import type { Turno } from '@/modules/turnos/domain/Turno.ts'
 import { esTurnoYaEntregado } from '@/modules/turnos/domain/TurnoYaEntregado.ts'
@@ -44,6 +45,15 @@ function YaTieneTurno({ turno }: { readonly turno: Turno }) {
         perdió, muéstrele este número otra vez.
       </Alerta>
       <TiqueteTurno turno={turno} encabezado="Turno ya entregado hoy" />
+      <ExcepcionDelTurno
+        key={turno.id}
+        turno={{
+          id: turno.id,
+          numero: turno.numero,
+          nombreCompleto: nombre,
+          entregadoEn: turno.entregadoEn,
+        }}
+      />
     </>
   )
 }
