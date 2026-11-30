@@ -37,6 +37,9 @@ export interface ExcepcionEntrega {
   readonly registradaEn: string
 }
 
+/** Lo que pone el servidor al guardarla; lo demás es lo que se diligenció. */
+export type RegistroDeExcepcion = Pick<ExcepcionEntrega, 'id' | 'registradaEn'>
+
 export function esTipoExcepcion(valor: string): valor is TipoExcepcion {
   return (TIPOS_DE_EXCEPCION as readonly string[]).includes(valor)
 }
