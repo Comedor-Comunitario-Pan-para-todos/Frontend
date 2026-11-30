@@ -36,4 +36,12 @@ describe('CampoSeleccion', () => {
 
     expect(screen.getByRole('combobox', { name: 'Estado' })).toHaveAttribute('id', 'estado')
   })
+
+  it('muestra el error y lo asocia con la lista', () => {
+    render(<CampoSeleccion etiqueta="Estado" opciones={OPCIONES} error="Elija un estado." />)
+
+    const lista = screen.getByRole('combobox', { name: 'Estado' })
+    expect(lista).toBeInvalid()
+    expect(lista).toHaveAccessibleDescription('Elija un estado.')
+  })
 })

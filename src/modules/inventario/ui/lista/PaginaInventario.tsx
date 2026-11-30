@@ -1,11 +1,15 @@
-import { LoaderCircle, PackageOpen } from 'lucide-react'
+import { LoaderCircle, PackageOpen, PackagePlus } from 'lucide-react'
+import { useState } from 'react'
+import { usePermiso } from '@/modules/auth/index.ts'
 import { fechaDeHoy } from '@/shared/domain/fechaDeHoy.ts'
 import { Alerta } from '@/shared/ui/Alerta.tsx'
 import { AvisoCentrado } from '@/shared/ui/AvisoCentrado.tsx'
 import { Boton } from '@/shared/ui/Boton.tsx'
 import { Buscador } from '@/shared/ui/Buscador.tsx'
+import { HojaInferior } from '@/shared/ui/HojaInferior.tsx'
 import { mensajeDeError } from '@/shared/ui/mensajeDeError.ts'
 import { Paginacion } from '@/shared/ui/Paginacion.tsx'
+import { FormularioRegistrarLote } from '../registro/FormularioRegistrarLote.tsx'
 import { FilaLote } from './FilaLote.tsx'
 import { FiltrosInventario } from './FiltrosInventario.tsx'
 import { useInventario, type ListaDeLotes } from './useInventario.ts'
@@ -89,14 +93,25 @@ export function PaginaInventario() {
   const lista = useInventario()
   const descripcion = describir(lista)
   const sinResultados = lista.estado === 'listo' && !lista.buscando && lista.pagina?.total === 0
+  const puedeRegistrar = usePermiso('inventario.registrar')
+  const [registrando, setRegistrando] = useState(false)
+  const cerrarRegistro = () => setRegistrando(false)
 
   return (
     <div className="mx-auto flex w-full max-w-wide flex-col gap-6">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-heading font-semibold text-ink">Inventario</h1>
-        <p className="text-body text-ink-secondary">
-          Los insumos en bodega, primero los que vencen antes.
-        </p>
+      <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div className="flex flex-col gap-2">
+          <h1 className="text-heading font-semibold text-ink">Inventario</h1>
+          <p className="text-body text-ink-secondary">
+            Los insumos en bodega, primero los que vencen antes.
+          </p>
+        </div>
+        {puedeRegistrar && (
+          <Boton onClick={() => setRegistrando(true)} className="w-full md:w-auto">
+            <PackagePlus aria-hidden="true" className="size-5" />
+            Registrar lote
+          </Boton>
+        )}
       </header>
 
       <div className="flex flex-col gap-3 xl:flex-row xl:items-end">
@@ -153,6 +168,10 @@ export function PaginaInventario() {
           </Boton>
         )}
       </section>
+
+      <HojaInferior abierta={registrando} titulo="Registrar lote" alCerrar={cerrarRegistro}>
+        {registrando && <FormularioRegistrarLote alTerminar={cerrarRegistro} />}
+      </HojaInferior>
     </div>
   )
 }
