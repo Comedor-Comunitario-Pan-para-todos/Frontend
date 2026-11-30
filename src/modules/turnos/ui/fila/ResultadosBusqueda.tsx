@@ -7,7 +7,8 @@ import {
   type Padron,
 } from '@/modules/beneficiarios/index.ts'
 import type { Turno } from '@/modules/turnos/domain/Turno.ts'
-import { formatearNumeroTurno, turnoDeLaPersona } from '@/modules/turnos/domain/turnosDelDia.ts'
+import { turnoDeLaPersona } from '@/modules/turnos/domain/turnosDelDia.ts'
+import { formatearNumeroTurno } from '@/shared/domain/formatearNumeroTurno.ts'
 import { Alerta } from '@/shared/ui/Alerta.tsx'
 import { Boton } from '@/shared/ui/Boton.tsx'
 import { mensajeDeError } from '@/shared/ui/mensajeDeError.ts'

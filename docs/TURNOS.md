@@ -86,7 +86,8 @@ usarse para otros casos en esta ruta.
 | Pieza | Dónde |
 | :--- | :--- |
 | Pantalla, en `/turnos` (menú «Turnos») | `src/modules/turnos/ui/fila/` |
-| Número con tres cifras, orden de la lista y turno de una persona | `src/modules/turnos/domain/turnosDelDia.ts` |
+| Orden de la lista y turno de una persona | `src/modules/turnos/domain/turnosDelDia.ts` |
+| Número con tres cifras | `src/shared/domain/formatearNumeroTurno.ts` |
 | Traducción del 409 y el 422 a errores del negocio | `src/modules/turnos/infrastructure/http/TurnosHttpRepository.ts` |
 
 * La búsqueda es la misma del padrón (`usePadron` y `BuscadorBeneficiarios`, que
@@ -99,6 +100,8 @@ usarse para otros casos en esta ruta.
   también los turnos que entregaron otros voluntarios.
 * «Buscar a otra persona» limpia la búsqueda y deja el cursor en el buscador.
 * El turno repetido se muestra en rojo (`danger`), como pide `DESIGN.md`.
+* La lista comparte lugar con las excepciones del día («Registros de hoy»), y debajo del
+  turno repetido está la excepción de ese turno. Ver `EXCEPCIONES.md`.
 
 ---
 

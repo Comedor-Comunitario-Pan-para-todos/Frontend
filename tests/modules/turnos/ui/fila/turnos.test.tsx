@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { reiniciarBeneficiariosMock } from '@/mocks/beneficiarios.ts'
 import { handlers } from '@/mocks/handlers.ts'
+import { reiniciarExcepcionesMock } from '@/mocks/excepciones.ts'
 import { reiniciarTurnosMock } from '@/mocks/turnos.ts'
 import { iniciarSesionDePrueba, renderizarApp } from '../../../../app/renderizarApp.tsx'
 import { servidor } from '../../../../mocks/servidor.ts'
@@ -17,8 +18,8 @@ function abrirTurnos() {
   return renderizarApp('/turnos')
 }
 
-function listaDeHoy() {
-  return screen.getByRole('region', { name: 'Turnos entregados hoy' })
+function registrosDeHoy() {
+  return screen.getByRole('region', { name: 'Registros de hoy' })
 }
 
 async function elegirPersona(
@@ -35,6 +36,7 @@ describe('turnos de la fila', () => {
     localStorage.clear()
     reiniciarBeneficiariosMock()
     reiniciarTurnosMock()
+    reiniciarExcepcionesMock()
     servidor.use(...handlers)
   })
 
@@ -42,8 +44,8 @@ describe('turnos de la fila', () => {
     abrirTurnos()
 
     expect(await screen.findByRole('heading', { name: 'Turnos de hoy', level: 1 })).toBeVisible()
-    expect(await within(listaDeHoy()).findByText('3 en total')).toBeVisible()
-    const filas = within(listaDeHoy()).getAllByRole('listitem')
+    expect(await within(registrosDeHoy()).findByText('Turnos (3)')).toBeVisible()
+    const filas = within(registrosDeHoy()).getAllByRole('listitem')
     expect(filas.map((fila) => within(fila).getByText(/^#\d+$/).textContent)).toEqual([
       '#003',
       '#002',
@@ -64,7 +66,7 @@ describe('turnos de la fila', () => {
     expect(within(tiquete).getByText('María Elena Restrepo')).toBeVisible()
     expect(within(tiquete).getByText('En espera')).toBeVisible()
     expect(screen.getByText('Turno #004 entregado')).toBeVisible()
-    expect(await within(listaDeHoy()).findByText('4 en total')).toBeVisible()
+    expect(await within(registrosDeHoy()).findByText('Turnos (4)')).toBeVisible()
   })
 
   it('no entrega un segundo turno: muestra el que la persona ya tenía', async () => {
@@ -166,6 +168,6 @@ describe('turnos de la fila', () => {
     expect(await screen.findByText('No pudimos cargar los turnos de hoy')).toBeVisible()
     await usuario.click(screen.getByRole('button', { name: 'Reintentar' }))
 
-    expect(await within(listaDeHoy()).findByText('3 en total')).toBeVisible()
+    expect(await within(registrosDeHoy()).findByText('Turnos (3)')).toBeVisible()
   })
 })

@@ -1,21 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import {
-  formatearNumeroTurno,
-  recientesPrimero,
-  turnoDeLaPersona,
-} from '@/modules/turnos/domain/turnosDelDia.ts'
+import { recientesPrimero, turnoDeLaPersona } from '@/modules/turnos/domain/turnosDelDia.ts'
 import { TURNO_CARLOS, TURNO_JORGE, TURNO_LUZ } from '../datosDePrueba.ts'
-
-describe('formatearNumeroTurno', () => {
-  it('completa con ceros hasta tres cifras', () => {
-    expect(formatearNumeroTurno(1)).toBe('#001')
-    expect(formatearNumeroTurno(43)).toBe('#043')
-  })
-
-  it('no recorta los números de más de tres cifras', () => {
-    expect(formatearNumeroTurno(1000)).toBe('#1000')
-  })
-})
 
 describe('recientesPrimero', () => {
   it('pone primero el número más alto sin cambiar la lista original', () => {

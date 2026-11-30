@@ -1,8 +1,8 @@
 import { Clock } from 'lucide-react'
 import type { Turno } from '@/modules/turnos/domain/Turno.ts'
-import { formatearNumeroTurno } from '@/modules/turnos/domain/turnosDelDia.ts'
+import { formatearNumeroTurno } from '@/shared/domain/formatearNumeroTurno.ts'
+import { formatearHora } from '@/shared/ui/formatearHora.ts'
 import { EstadoTurno } from './EstadoTurno.tsx'
-import { formatearHora } from './formatearHora.ts'
 
 interface TiqueteTurnoProps {
   readonly turno: Turno
