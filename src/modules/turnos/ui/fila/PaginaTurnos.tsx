@@ -8,16 +8,18 @@ import {
   usePadron,
   type Beneficiario,
 } from '@/modules/beneficiarios/index.ts'
+import { ExcepcionDelTurno } from '@/modules/excepciones/index.ts'
 import { esJornadaNoDisponible } from '@/modules/turnos/domain/JornadaNoDisponible.ts'
 import type { Turno } from '@/modules/turnos/domain/Turno.ts'
 import { esTurnoYaEntregado } from '@/modules/turnos/domain/TurnoYaEntregado.ts'
-import { formatearNumeroTurno, turnoDeLaPersona } from '@/modules/turnos/domain/turnosDelDia.ts'
+import { turnoDeLaPersona } from '@/modules/turnos/domain/turnosDelDia.ts'
+import { formatearNumeroTurno } from '@/shared/domain/formatearNumeroTurno.ts'
 import { Alerta } from '@/shared/ui/Alerta.tsx'
 import { Boton } from '@/shared/ui/Boton.tsx'
 import { useConstancia } from '@/shared/ui/constancia/contextoConstancia.ts'
-import { formatearHora } from './formatearHora.ts'
-import { ListaTurnosHoy } from './ListaTurnosHoy.tsx'
+import { formatearHora } from '@/shared/ui/formatearHora.ts'
 import { PersonaSinTurno } from './PersonaSinTurno.tsx'
+import { RegistrosDeHoy } from './RegistrosDeHoy.tsx'
 import { ResultadosBusqueda } from './ResultadosBusqueda.tsx'
 import { TiqueteTurno } from './TiqueteTurno.tsx'
 import { useEntregarTurno } from './useEntregarTurno.ts'
@@ -43,6 +45,15 @@ function YaTieneTurno({ turno }: { readonly turno: Turno }) {
         perdió, muéstrele este número otra vez.
       </Alerta>
       <TiqueteTurno turno={turno} encabezado="Turno ya entregado hoy" />
+      <ExcepcionDelTurno
+        key={turno.id}
+        turno={{
+          id: turno.id,
+          numero: turno.numero,
+          nombreCompleto: nombre,
+          entregadoEn: turno.entregadoEn,
+        }}
+      />
     </>
   )
 }
@@ -153,7 +164,7 @@ export function PaginaTurnos() {
         </section>
       )}
 
-      <ListaTurnosHoy consulta={turnosDeHoy} />
+      <RegistrosDeHoy turnos={turnosDeHoy} />
     </div>
   )
 }

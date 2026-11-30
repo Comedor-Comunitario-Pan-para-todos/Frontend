@@ -36,4 +36,23 @@ describe('CampoSeleccion', () => {
 
     expect(screen.getByRole('combobox', { name: 'Estado' })).toHaveAttribute('id', 'estado')
   })
+
+  it('une la ayuda con la lista', () => {
+    render(<CampoSeleccion etiqueta="Estado" opciones={OPCIONES} ayuda="Elija uno." />)
+
+    const lista = screen.getByRole('combobox', { name: 'Estado' })
+    expect(lista).toHaveAccessibleDescription('Elija uno.')
+    expect(lista).not.toBeInvalid()
+  })
+
+  it('el error reemplaza a la ayuda y marca la lista', () => {
+    render(
+      <CampoSeleccion etiqueta="Estado" opciones={OPCIONES} ayuda="Elija uno." error="Falta." />,
+    )
+
+    const lista = screen.getByRole('combobox', { name: 'Estado' })
+    expect(lista).toBeInvalid()
+    expect(lista).toHaveAccessibleDescription('Falta.')
+    expect(screen.queryByText('Elija uno.')).not.toBeInTheDocument()
+  })
 })

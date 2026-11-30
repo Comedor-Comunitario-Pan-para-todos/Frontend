@@ -60,6 +60,10 @@ export function reiniciarCuentasMock(): void {
   cuentas = [...semilla]
 }
 
+export function coordinadorasActivasMock(): CuentaMock[] {
+  return cuentas.filter((cuenta) => cuenta.activo && cuenta.rol === 'COORDINADORA')
+}
+
 function erroresDeCreacion(cuerpo: Record<string, unknown>): string[] {
   const errores = camposDesconocidos(cuerpo, CAMPOS_CREACION)
   if (!CORREO.test(texto(cuerpo.email))) errores.push('El correo electrónico no es válido')
