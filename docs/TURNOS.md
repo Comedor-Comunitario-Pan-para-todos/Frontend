@@ -86,7 +86,8 @@ usarse para otros casos en esta ruta.
 | Pieza | Dónde |
 | :--- | :--- |
 | Pantalla, en `/turnos` (menú «Turnos») | `src/modules/turnos/ui/fila/` |
-| Número con tres cifras, orden de la lista y turno de una persona | `src/modules/turnos/domain/turnosDelDia.ts` |
+| Orden de la lista y turno de una persona | `src/modules/turnos/domain/turnosDelDia.ts` |
+| Número con tres cifras | `src/shared/domain/formatearNumeroTurno.ts` |
 | Traducción del 409 y el 422 a errores del negocio | `src/modules/turnos/infrastructure/http/TurnosHttpRepository.ts` |
 
 * La búsqueda es la misma del padrón (`usePadron` y `BuscadorBeneficiarios`, que
