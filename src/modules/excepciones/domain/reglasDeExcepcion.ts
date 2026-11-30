@@ -1,4 +1,4 @@
-import { esTipoExcepcion, type DatosDeExcepcion } from './ExcepcionEntrega.ts'
+import { esTipoExcepcion, type DatosDeExcepcion, type TipoExcepcion } from './ExcepcionEntrega.ts'
 
 /** Lo máximo que guarda el servidor. */
 export const LARGO_MAXIMO_JUSTIFICACION = 255
@@ -13,8 +13,10 @@ export interface ErroresDeExcepcion {
   readonly autorizador?: 'sin-elegir'
 }
 
-/** Los datos como van en el formulario: el tipo y quien autoriza empiezan sin elegir. */
-export type BorradorDeExcepcion = Omit<DatosDeExcepcion, 'tipo'> & { readonly tipo: string }
+/** Lo que se diligencia en el formulario: el tipo y quien autoriza empiezan sin elegir. */
+export interface BorradorDeExcepcion extends Omit<DatosDeExcepcion, 'idTurno' | 'tipo'> {
+  readonly tipo: string
+}
 
 export function esCantidadValida(cantidad: number): boolean {
   return Number.isInteger(cantidad) && cantidad >= CANTIDAD_MINIMA
@@ -46,6 +48,8 @@ export function erroresDeExcepcion(borrador: BorradorDeExcepcion): ErroresDeExce
   }
 }
 
-export function estaCompleta(borrador: BorradorDeExcepcion): borrador is DatosDeExcepcion {
+export function estaCompleta<T extends BorradorDeExcepcion>(
+  borrador: T,
+): borrador is T & { readonly tipo: TipoExcepcion } {
   return Object.keys(erroresDeExcepcion(borrador)).length === 0
 }
