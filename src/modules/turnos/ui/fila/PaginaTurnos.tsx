@@ -17,8 +17,8 @@ import { Alerta } from '@/shared/ui/Alerta.tsx'
 import { Boton } from '@/shared/ui/Boton.tsx'
 import { useConstancia } from '@/shared/ui/constancia/contextoConstancia.ts'
 import { formatearHora } from '@/shared/ui/formatearHora.ts'
-import { ListaTurnosHoy } from './ListaTurnosHoy.tsx'
 import { PersonaSinTurno } from './PersonaSinTurno.tsx'
+import { RegistrosDeHoy } from './RegistrosDeHoy.tsx'
 import { ResultadosBusqueda } from './ResultadosBusqueda.tsx'
 import { TiqueteTurno } from './TiqueteTurno.tsx'
 import { useEntregarTurno } from './useEntregarTurno.ts'
@@ -154,7 +154,7 @@ export function PaginaTurnos() {
         </section>
       )}
 
-      <ListaTurnosHoy consulta={turnosDeHoy} />
+      <RegistrosDeHoy turnos={turnosDeHoy} />
     </div>
   )
 }

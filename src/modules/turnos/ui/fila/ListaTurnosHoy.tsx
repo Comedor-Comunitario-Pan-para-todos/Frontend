@@ -33,23 +33,12 @@ function FilaTurnoHoy({ turno }: { readonly turno: Turno }) {
   )
 }
 
-function contarTurnos(cantidad: number): string {
-  return cantidad === 1 ? '1 en total' : `${cantidad} en total`
-}
-
 /** Los turnos entregados hoy, con el último de primero (ListaTurnosHoy). */
 export function ListaTurnosHoy({ consulta }: ListaTurnosHoyProps) {
   const turnos = consulta.data
 
   return (
-    <section aria-labelledby="titulo-turnos-hoy" className="flex flex-col gap-3">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 id="titulo-turnos-hoy" className="text-title font-semibold text-ink">
-          Turnos entregados hoy
-        </h2>
-        {turnos && <p className="text-label text-ink-secondary">{contarTurnos(turnos.length)}</p>}
-      </div>
-
+    <>
       {consulta.isPending && (
         <>
           <p role="status" className="sr-only">
@@ -96,12 +85,12 @@ export function ListaTurnosHoy({ consulta }: ListaTurnosHoyProps) {
       )}
 
       {turnos && turnos.length > 0 && (
-        <ul className={CLASES_CAJA}>
+        <ul aria-label="Turnos entregados hoy" className={CLASES_CAJA}>
           {turnos.map((turno) => (
             <FilaTurnoHoy key={turno.id} turno={turno} />
           ))}
         </ul>
       )}
-    </section>
+    </>
   )
 }
