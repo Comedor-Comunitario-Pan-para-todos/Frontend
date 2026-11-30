@@ -5,6 +5,7 @@ interface CampoAreaTextoProps extends ComponentProps<'textarea'> {
   readonly etiqueta: string
   readonly value: string
   readonly maxLength: number
+  readonly ayuda?: string
   readonly error?: string
 }
 
@@ -13,6 +14,7 @@ export function CampoAreaTexto({
   etiqueta,
   value,
   maxLength,
+  ayuda,
   error,
   id,
   className = '',
@@ -20,7 +22,8 @@ export function CampoAreaTexto({
 }: CampoAreaTextoProps) {
   const idGenerado = useId()
   const idCampo = id ?? idGenerado
-  const idError = `${idCampo}-error`
+  const idDescripcion = `${idCampo}-descripcion`
+  const descripcion = error ?? ayuda
   const borde = error ? 'border-danger' : 'border-border-input'
 
   return (
@@ -35,17 +38,19 @@ export function CampoAreaTexto({
         maxLength={maxLength}
         rows={3}
         aria-invalid={error ? true : undefined}
-        aria-describedby={error ? idError : undefined}
+        aria-describedby={descripcion ? idDescripcion : undefined}
         className={`min-h-touch w-full resize-y rounded-md border bg-surface px-4 py-3 text-body text-ink placeholder:text-ink-muted ${borde} ${className}`}
       />
       <div className="flex items-start justify-between gap-3">
         {error ? (
-          <p id={idError} className="flex items-start gap-1 text-label text-danger">
+          <p id={idDescripcion} className="flex items-start gap-1 text-label text-danger">
             <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
             {error}
           </p>
         ) : (
-          <span />
+          <p id={idDescripcion} className="text-label text-ink-muted">
+            {ayuda}
+          </p>
         )}
         <span className="shrink-0 font-mono text-label text-ink-muted">
           {value.length}/{maxLength}
