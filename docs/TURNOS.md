@@ -100,6 +100,8 @@ usarse para otros casos en esta ruta.
   también los turnos que entregaron otros voluntarios.
 * «Buscar a otra persona» limpia la búsqueda y deja el cursor en el buscador.
 * El turno repetido se muestra en rojo (`danger`), como pide `DESIGN.md`.
+* La lista comparte lugar con las excepciones del día («Registros de hoy»), y debajo del
+  turno repetido está la excepción de ese turno. Ver `EXCEPCIONES.md`.
 
 ---
 
