@@ -67,6 +67,19 @@ import { AutorizacionTutorHttpRepository } from '@/modules/beneficiarios/infrast
 import { BeneficiarioHttpRepository } from '@/modules/beneficiarios/infrastructure/http/BeneficiarioHttpRepository.ts'
 import { ConsentimientoHttpRepository } from '@/modules/beneficiarios/infrastructure/http/ConsentimientoHttpRepository.ts'
 import {
+  crearConsultarAutorizadores,
+  type ConsultarAutorizadores,
+} from '@/modules/excepciones/application/consultarAutorizadores.ts'
+import {
+  crearConsultarExcepcionesDeHoy,
+  type ConsultarExcepcionesDeHoy,
+} from '@/modules/excepciones/application/consultarExcepcionesDeHoy.ts'
+import {
+  crearRegistrarExcepcion,
+  type RegistrarExcepcion,
+} from '@/modules/excepciones/application/registrarExcepcion.ts'
+import { ExcepcionesHttpRepository } from '@/modules/excepciones/infrastructure/http/ExcepcionesHttpRepository.ts'
+import {
   crearConsultarGuiaInduccion,
   type ConsultarGuiaInduccion,
 } from '@/modules/induccion/application/consultarGuiaInduccion.ts'
@@ -144,6 +157,9 @@ export interface Dependencias {
   readonly prepararSoporte: PrepararSoporte
   readonly consultarTurnosDeHoy: ConsultarTurnosDeHoy
   readonly entregarTurno: EntregarTurno
+  readonly consultarExcepcionesDeHoy: ConsultarExcepcionesDeHoy
+  readonly consultarAutorizadores: ConsultarAutorizadores
+  readonly registrarExcepcion: RegistrarExcepcion
   readonly consultarRetencion: ConsultarRetencion
   readonly definirPlazos: DefinirPlazos
   readonly consultarCuentas: ConsultarCuentas
@@ -172,6 +188,7 @@ export function crearDependencias({ apiBaseUrl }: Pick<Entorno, 'apiBaseUrl'>): 
   const induccion = new InduccionHttpRepository(http)
   const exportaciones = new ExportacionHttpRepository(http)
   const turnos = new TurnosHttpRepository(http)
+  const excepciones = new ExcepcionesHttpRepository(http)
   const retencion = new RetencionHttpRepository(http)
   const cuentas = new CuentasHttpRepository(http)
   const hoy = () => fechaDeHoy()
@@ -216,6 +233,9 @@ export function crearDependencias({ apiBaseUrl }: Pick<Entorno, 'apiBaseUrl'>): 
     prepararSoporte: crearPrepararSoporte({ foto: new FotoNavegador() }),
     consultarTurnosDeHoy: crearConsultarTurnosDeHoy({ repositorio: turnos }),
     entregarTurno: crearEntregarTurno({ repositorio: turnos }),
+    consultarExcepcionesDeHoy: crearConsultarExcepcionesDeHoy({ repositorio: excepciones }),
+    consultarAutorizadores: crearConsultarAutorizadores({ repositorio: excepciones }),
+    registrarExcepcion: crearRegistrarExcepcion({ repositorio: excepciones }),
     consultarRetencion: crearConsultarRetencion({ repositorio: retencion }),
     definirPlazos: crearDefinirPlazos({ repositorio: retencion }),
     consultarCuentas: crearConsultarCuentas({ repositorio: cuentas }),
