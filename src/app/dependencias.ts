@@ -96,6 +96,17 @@ import {
 } from '@/modules/retencion/application/definirPlazos.ts'
 import { RetencionHttpRepository } from '@/modules/retencion/infrastructure/http/RetencionHttpRepository.ts'
 import {
+  crearConsultarCuentas,
+  type ConsultarCuentas,
+} from '@/modules/cuentas/application/consultarCuentas.ts'
+import {
+  crearCambiarEstadoCuenta,
+  type CambiarEstadoCuenta,
+} from '@/modules/cuentas/application/cambiarEstadoCuenta.ts'
+import { crearCrearCuenta, type CrearCuenta } from '@/modules/cuentas/application/crearCuenta.ts'
+import { crearEditarCuenta, type EditarCuenta } from '@/modules/cuentas/application/editarCuenta.ts'
+import { CuentasHttpRepository } from '@/modules/cuentas/infrastructure/http/CuentasHttpRepository.ts'
+import {
   crearConsultarTurnosDeHoy,
   type ConsultarTurnosDeHoy,
 } from '@/modules/turnos/application/consultarTurnosDeHoy.ts'
@@ -135,6 +146,10 @@ export interface Dependencias {
   readonly entregarTurno: EntregarTurno
   readonly consultarRetencion: ConsultarRetencion
   readonly definirPlazos: DefinirPlazos
+  readonly consultarCuentas: ConsultarCuentas
+  readonly crearCuenta: CrearCuenta
+  readonly editarCuenta: EditarCuenta
+  readonly cambiarEstadoCuenta: CambiarEstadoCuenta
 }
 
 export function crearDependencias({ apiBaseUrl }: Pick<Entorno, 'apiBaseUrl'>): Dependencias {
@@ -158,6 +173,7 @@ export function crearDependencias({ apiBaseUrl }: Pick<Entorno, 'apiBaseUrl'>): 
   const exportaciones = new ExportacionHttpRepository(http)
   const turnos = new TurnosHttpRepository(http)
   const retencion = new RetencionHttpRepository(http)
+  const cuentas = new CuentasHttpRepository(http)
   const hoy = () => fechaDeHoy()
 
   return {
@@ -202,5 +218,9 @@ export function crearDependencias({ apiBaseUrl }: Pick<Entorno, 'apiBaseUrl'>): 
     entregarTurno: crearEntregarTurno({ repositorio: turnos }),
     consultarRetencion: crearConsultarRetencion({ repositorio: retencion }),
     definirPlazos: crearDefinirPlazos({ repositorio: retencion }),
+    consultarCuentas: crearConsultarCuentas({ repositorio: cuentas }),
+    crearCuenta: crearCrearCuenta({ repositorio: cuentas }),
+    editarCuenta: crearEditarCuenta({ repositorio: cuentas }),
+    cambiarEstadoCuenta: crearCambiarEstadoCuenta({ repositorio: cuentas }),
   }
 }

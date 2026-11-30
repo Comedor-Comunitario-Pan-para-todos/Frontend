@@ -1,7 +1,7 @@
 import { LoaderCircle } from 'lucide-react'
 import type { ComponentProps } from 'react'
 
-type VarianteBoton = 'primario' | 'secundario' | 'suave'
+type VarianteBoton = 'primario' | 'secundario' | 'suave' | 'peligro'
 
 interface BotonProps extends ComponentProps<'button'> {
   readonly variante?: VarianteBoton
@@ -17,6 +17,7 @@ const CLASES_VARIANTE: Record<VarianteBoton, string> = {
   secundario:
     'min-h-touch border border-border-input bg-surface text-ink enabled:hover:bg-surface-hover',
   suave: 'min-h-touch bg-primary-soft text-primary enabled:hover:text-primary-hover',
+  peligro: 'min-h-cta bg-danger text-on-primary',
 }
 
 export function Boton({

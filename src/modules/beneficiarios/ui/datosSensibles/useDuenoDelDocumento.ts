@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useDependencias } from '@/app/contextoDependencias.ts'
 import type { Beneficiario } from '@/modules/beneficiarios/domain/Beneficiario.ts'
-import { useValorRetrasado } from '@/modules/beneficiarios/ui/useValorRetrasado.ts'
+import { useValorRetrasado } from '@/shared/ui/useValorRetrasado.ts'
 
 // Los mismos valores del registro: esperar a que deje de escribir y no buscar números muy cortos.
 const RETRASO_VERIFICACION_MS = 500
