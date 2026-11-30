@@ -2,17 +2,19 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Boton } from '@/shared/ui/Boton.tsx'
 
 interface PaginacionProps {
+  /** Nombre de la navegación para lectores de pantalla, como «Páginas de cuentas». */
+  readonly etiqueta: string
   readonly pagina: number
   readonly totalPaginas: number
   readonly alCambiar: (pagina: number) => void
 }
 
-export function Paginacion({ pagina, totalPaginas, alCambiar }: PaginacionProps) {
+export function Paginacion({ etiqueta, pagina, totalPaginas, alCambiar }: PaginacionProps) {
   if (totalPaginas <= 1) return null
 
   return (
     <nav
-      aria-label="Páginas de cuentas"
+      aria-label={etiqueta}
       className="flex flex-wrap items-center gap-2 md:flex-nowrap md:justify-end"
     >
       <p className="w-full text-center text-label font-medium text-ink-secondary md:order-2 md:w-auto">
