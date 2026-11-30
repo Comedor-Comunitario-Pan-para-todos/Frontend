@@ -1,9 +1,9 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-interface AvisoGuiaProps {
+interface AvisoCentradoProps {
   readonly icono: LucideIcon
-  readonly tono: 'peligro' | 'neutro'
+  readonly tono: 'peligro' | 'primario' | 'neutro'
   readonly titulo: string
   readonly children: ReactNode
   readonly accion?: ReactNode
@@ -11,11 +11,18 @@ interface AvisoGuiaProps {
 
 const TONOS = {
   peligro: { fondo: 'bg-danger-soft', color: 'text-danger' },
+  primario: { fondo: 'bg-primary-soft', color: 'text-primary' },
   neutro: { fondo: 'bg-surface-subtle', color: 'text-ink-muted' },
 }
 
-/** Tarjeta centrada para cuando la guía no se puede mostrar (error o sin temas). */
-export function AvisoGuia({ icono: Icono, tono, titulo, children, accion }: AvisoGuiaProps) {
+/** Tarjeta centrada para cuando una pantalla no tiene qué mostrar: no cargó o está vacía. */
+export function AvisoCentrado({
+  icono: Icono,
+  tono,
+  titulo,
+  children,
+  accion,
+}: AvisoCentradoProps) {
   const { fondo, color } = TONOS[tono]
 
   return (

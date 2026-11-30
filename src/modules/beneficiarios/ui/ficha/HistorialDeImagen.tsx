@@ -6,8 +6,8 @@ import {
 } from '@/modules/beneficiarios/domain/movimientosDeAutorizacion.ts'
 import { Alerta } from '@/shared/ui/Alerta.tsx'
 import { Boton } from '@/shared/ui/Boton.tsx'
+import { formatearFechaYHora } from '@/shared/ui/formatearFechaYHora.ts'
 import { mensajeDeError } from '@/shared/ui/mensajeDeError.ts'
-import { formatearFechaYHora } from './formatearFechaYHora.ts'
 import { useHistorialDeImagen } from './useHistorialDeImagen.ts'
 
 interface HistorialDeImagenProps {

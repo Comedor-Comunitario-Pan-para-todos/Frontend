@@ -108,7 +108,7 @@ Vive en `src/shared/infrastructure/http/`:
 
 | Archivo | Responsabilidad |
 | :--- | :--- |
-| `HttpClient.ts` | Contrato que usan los adaptadores: `get`, `post`, `patch`, `delete` y `descargar`. |
+| `HttpClient.ts` | Contrato que usan los adaptadores: `get`, `post`, `put`, `patch`, `delete` y `descargar`. |
 | `nombreDeArchivo.ts` | Lee el nombre del archivo del encabezado `Content-Disposition`. |
 | `AxiosHttpClient.ts` | Implementación con Axios: URL base, tiempo límite (15 s), envío y validación. |
 | `interceptoresSesion.ts` | Agrega el token y decide si un 401 cierra la sesión. |

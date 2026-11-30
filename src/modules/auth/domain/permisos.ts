@@ -18,6 +18,8 @@ export type Permiso =
   | 'induccion.ver'
   /** Descargar el padrón de beneficiarios para la Alcaldía: lo entrega el Presidente de la JAC (RF-18, HU-22). */
   | 'reportes.exportarPadron'
+  /** Definir cuánto tiempo se guardan los datos personales (RF-22, HU-23). */
+  | 'retencion.gestionar'
 
 const MATRIZ: Record<Permiso, readonly Rol[]> = {
   'inicio.ver': ROLES,
@@ -32,6 +34,7 @@ const MATRIZ: Record<Permiso, readonly Rol[]> = {
   'reportes.ver': ['COORDINADORA', 'PRESIDENTE_JAC', 'DONANTE'],
   'induccion.ver': ['COORDINADORA', 'VOLUNTARIO'],
   'reportes.exportarPadron': ['PRESIDENTE_JAC'],
+  'retencion.gestionar': ['COORDINADORA'],
 }
 
 export function tienePermiso(usuario: Usuario | null, permiso: Permiso): boolean {

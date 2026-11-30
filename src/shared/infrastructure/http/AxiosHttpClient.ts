@@ -70,6 +70,10 @@ export class AxiosHttpClient implements HttpClient {
     return this.#enviar({ method: 'post', url: ruta, data: cuerpo }, opciones)
   }
 
+  put<T = unknown>(ruta: string, cuerpo?: unknown, opciones?: OpcionesPeticion<T>): Promise<T> {
+    return this.#enviar({ method: 'put', url: ruta, data: cuerpo }, opciones)
+  }
+
   patch<T = unknown>(ruta: string, cuerpo?: unknown, opciones?: OpcionesPeticion<T>): Promise<T> {
     return this.#enviar({ method: 'patch', url: ruta, data: cuerpo }, opciones)
   }
