@@ -6,7 +6,7 @@ export function useAutorizadores() {
   const { consultarAutorizadores } = useDependencias()
 
   return useQuery({
-    queryKey: ['excepciones', 'autorizadores'],
+    queryKey: ['autorizadores'],
     queryFn: () => consultarAutorizadores(),
   })
 }

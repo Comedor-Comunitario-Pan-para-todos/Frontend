@@ -1,4 +1,4 @@
-import type { Autorizador } from '@/modules/excepciones/domain/ExcepcionEntrega.ts'
+import type { Autorizador } from '@/shared/domain/Autorizador.ts'
 import type { ExcepcionesRepository } from './ports/ExcepcionesRepository.ts'
 
 interface Dependencias {

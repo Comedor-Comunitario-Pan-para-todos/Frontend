@@ -1,6 +1,9 @@
-import { LoaderCircle, PackageOpen, PackagePlus } from 'lucide-react'
+import { History, LoaderCircle, PackageOpen, PackagePlus } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { usePermiso } from '@/modules/auth/index.ts'
+import { FormularioDescarte } from '@/modules/descartes/ui/registro/FormularioDescarte.tsx'
+import type { Lote } from '@/modules/inventario/domain/Lote.ts'
 import { fechaDeHoy } from '@/shared/domain/fechaDeHoy.ts'
 import { Alerta } from '@/shared/ui/Alerta.tsx'
 import { AvisoCentrado } from '@/shared/ui/AvisoCentrado.tsx'
@@ -52,7 +55,12 @@ function EsperaDelInventario() {
   )
 }
 
-function TablaDeLotes({ lista }: { readonly lista: ListaDeLotes }) {
+interface TablaDeLotesProps {
+  readonly lista: ListaDeLotes
+  readonly alDescartar: ((lote: Lote) => void) | null
+}
+
+function TablaDeLotes({ lista, alDescartar }: TablaDeLotesProps) {
   const { pagina, buscando } = lista
   if (!pagina || pagina.lotes.length === 0) return null
   const hoy = fechaDeHoy()
@@ -71,10 +79,16 @@ function TablaDeLotes({ lista }: { readonly lista: ListaDeLotes }) {
           <span className="w-40 shrink-0">Cantidad</span>
           <span className="w-64 shrink-0">Fechas</span>
           <span className="w-52 shrink-0">Vencimiento</span>
+          {alDescartar && <span className="w-touch shrink-0" />}
         </div>
         <ul className="flex flex-col gap-3 md:grid md:grid-cols-2 xl:flex xl:gap-0 xl:divide-y xl:divide-hairline">
           {pagina.lotes.map((lote) => (
-            <FilaLote key={lote.id} lote={lote} hoy={hoy} />
+            <FilaLote
+              key={lote.id}
+              lote={lote}
+              hoy={hoy}
+              alDescartar={alDescartar && (() => alDescartar(lote))}
+            />
           ))}
         </ul>
       </div>
@@ -96,6 +110,9 @@ export function PaginaInventario() {
   const puedeRegistrar = usePermiso('inventario.registrar')
   const [registrando, setRegistrando] = useState(false)
   const cerrarRegistro = () => setRegistrando(false)
+  const puedeDescartar = usePermiso('inventario.descartar')
+  const [descartando, setDescartando] = useState<Lote | null>(null)
+  const cerrarDescarte = () => setDescartando(null)
 
   return (
     <div className="mx-auto flex w-full max-w-wide flex-col gap-6">
@@ -106,12 +123,21 @@ export function PaginaInventario() {
             Los insumos en bodega, primero los que vencen antes.
           </p>
         </div>
-        {puedeRegistrar && (
-          <Boton onClick={() => setRegistrando(true)} className="w-full md:w-auto">
-            <PackagePlus aria-hidden="true" className="size-5" />
-            Registrar lote
-          </Boton>
-        )}
+        <div className="flex flex-col gap-2 md:flex-row-reverse">
+          {puedeRegistrar && (
+            <Boton onClick={() => setRegistrando(true)} className="w-full md:w-auto">
+              <PackagePlus aria-hidden="true" className="size-5" />
+              Registrar lote
+            </Boton>
+          )}
+          <Link
+            to="/inventario/descartes"
+            className="inline-flex min-h-touch items-center justify-center gap-2 rounded-md border border-border-input bg-surface px-6 py-2 text-body-lg font-semibold text-ink transition duration-150 ease-press hover:bg-surface-hover active:translate-y-px active:scale-99"
+          >
+            <History aria-hidden="true" className="size-5" />
+            Ver descartes
+          </Link>
+        </div>
       </header>
 
       <div className="flex flex-col gap-3 xl:flex-row xl:items-end">
@@ -160,7 +186,9 @@ export function PaginaInventario() {
           </AvisoCentrado>
         )}
 
-        {lista.estado === 'listo' && <TablaDeLotes lista={lista} />}
+        {lista.estado === 'listo' && (
+          <TablaDeLotes lista={lista} alDescartar={puedeDescartar ? setDescartando : null} />
+        )}
 
         {sinResultados && lista.conFiltros && (
           <Boton variante="secundario" onClick={lista.quitarFiltros} className="md:self-start">
@@ -171,6 +199,14 @@ export function PaginaInventario() {
 
       <HojaInferior abierta={registrando} titulo="Registrar lote" alCerrar={cerrarRegistro}>
         {registrando && <FormularioRegistrarLote alTerminar={cerrarRegistro} />}
+      </HojaInferior>
+
+      <HojaInferior
+        abierta={descartando !== null}
+        titulo="Descartar alimentos"
+        alCerrar={cerrarDescarte}
+      >
+        {descartando && <FormularioDescarte lote={descartando} alTerminar={cerrarDescarte} />}
       </HojaInferior>
     </div>
   )

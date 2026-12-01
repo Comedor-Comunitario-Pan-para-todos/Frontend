@@ -67,6 +67,15 @@ import { AutorizacionTutorHttpRepository } from '@/modules/beneficiarios/infrast
 import { BeneficiarioHttpRepository } from '@/modules/beneficiarios/infrastructure/http/BeneficiarioHttpRepository.ts'
 import { ConsentimientoHttpRepository } from '@/modules/beneficiarios/infrastructure/http/ConsentimientoHttpRepository.ts'
 import {
+  crearConsultarDescartes,
+  type ConsultarDescartes,
+} from '@/modules/descartes/application/consultarDescartes.ts'
+import {
+  crearRegistrarDescarte,
+  type RegistrarDescarte,
+} from '@/modules/descartes/application/registrarDescarte.ts'
+import { DescartesHttpRepository } from '@/modules/descartes/infrastructure/http/DescartesHttpRepository.ts'
+import {
   crearConsultarAutorizadores,
   type ConsultarAutorizadores,
 } from '@/modules/excepciones/application/consultarAutorizadores.ts'
@@ -177,6 +186,8 @@ export interface Dependencias {
   readonly cambiarEstadoCuenta: CambiarEstadoCuenta
   readonly consultarInventario: ConsultarInventario
   readonly registrarLote: RegistrarLote
+  readonly consultarDescartes: ConsultarDescartes
+  readonly registrarDescarte: RegistrarDescarte
 }
 
 export function crearDependencias({ apiBaseUrl }: Pick<Entorno, 'apiBaseUrl'>): Dependencias {
@@ -203,6 +214,7 @@ export function crearDependencias({ apiBaseUrl }: Pick<Entorno, 'apiBaseUrl'>): 
   const retencion = new RetencionHttpRepository(http)
   const cuentas = new CuentasHttpRepository(http)
   const inventario = new InventarioHttpRepository(http)
+  const descartes = new DescartesHttpRepository(http)
   const hoy = () => fechaDeHoy()
 
   return {
@@ -256,5 +268,7 @@ export function crearDependencias({ apiBaseUrl }: Pick<Entorno, 'apiBaseUrl'>): 
     cambiarEstadoCuenta: crearCambiarEstadoCuenta({ repositorio: cuentas }),
     consultarInventario: crearConsultarInventario({ repositorio: inventario }),
     registrarLote: crearRegistrarLote({ repositorio: inventario, hoy }),
+    consultarDescartes: crearConsultarDescartes({ repositorio: descartes }),
+    registrarDescarte: crearRegistrarDescarte({ repositorio: descartes }),
   }
 }

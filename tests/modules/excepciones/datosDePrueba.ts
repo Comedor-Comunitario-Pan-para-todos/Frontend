@@ -1,8 +1,8 @@
 import type {
-  Autorizador,
   DatosDeExcepcion,
   ExcepcionEntrega,
 } from '@/modules/excepciones/domain/ExcepcionEntrega.ts'
+import type { Autorizador } from '@/shared/domain/Autorizador.ts'
 
 export const LUCIA: Autorizador = { id: 'usu-lucia', nombreCompleto: 'Lucía Rivera' }
 

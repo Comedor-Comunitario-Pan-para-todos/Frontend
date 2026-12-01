@@ -1,12 +1,12 @@
 import type { ExcepcionesRepository } from '@/modules/excepciones/application/ports/ExcepcionesRepository.ts'
 import type {
-  Autorizador,
   DatosDeExcepcion,
   ExcepcionEntrega,
   RegistroDeExcepcion,
 } from '@/modules/excepciones/domain/ExcepcionEntrega.ts'
 import { TurnoConExcepcion } from '@/modules/excepciones/domain/TurnoConExcepcion.ts'
 import { esErrorApi } from '@/shared/application/errores/ErrorApi.ts'
+import type { Autorizador } from '@/shared/domain/Autorizador.ts'
 import { fechaDeHoy } from '@/shared/domain/fechaDeHoy.ts'
 import type { HttpClient } from '@/shared/infrastructure/http/HttpClient.ts'
 import {

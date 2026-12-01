@@ -1,9 +1,9 @@
 import type {
-  Autorizador,
   DatosDeExcepcion,
   ExcepcionEntrega,
   RegistroDeExcepcion,
 } from '@/modules/excepciones/domain/ExcepcionEntrega.ts'
+import type { Autorizador } from '@/shared/domain/Autorizador.ts'
 
 export interface ExcepcionesRepository {
   /** Las excepciones registradas hoy, en el orden en que las mande el servidor. */

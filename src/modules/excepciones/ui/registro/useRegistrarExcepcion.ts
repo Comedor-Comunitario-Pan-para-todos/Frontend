@@ -2,10 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { useDependencias } from '@/app/contextoDependencias.ts'
 import { useAuth } from '@/modules/auth/index.ts'
-import type {
-  Autorizador,
-  ExcepcionEntrega,
-} from '@/modules/excepciones/domain/ExcepcionEntrega.ts'
+import type { ExcepcionEntrega } from '@/modules/excepciones/domain/ExcepcionEntrega.ts'
 import { recientesPrimero } from '@/modules/excepciones/domain/excepcionesDelDia.ts'
 import {
   estaCompleta,
@@ -13,6 +10,7 @@ import {
 } from '@/modules/excepciones/domain/reglasDeExcepcion.ts'
 import { esTurnoConExcepcion } from '@/modules/excepciones/domain/TurnoConExcepcion.ts'
 import { esErrorApi } from '@/shared/application/errores/ErrorApi.ts'
+import type { Autorizador } from '@/shared/domain/Autorizador.ts'
 import { formatearNumeroTurno } from '@/shared/domain/formatearNumeroTurno.ts'
 import { useConstancia } from '@/shared/ui/constancia/contextoConstancia.ts'
 import { mensajeDeError } from '@/shared/ui/mensajeDeError.ts'
