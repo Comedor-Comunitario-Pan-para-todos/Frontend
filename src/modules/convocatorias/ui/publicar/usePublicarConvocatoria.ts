@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 import { useDependencias } from '@/app/contextoDependencias.ts'
@@ -13,6 +13,7 @@ import {
 import { esErrorApi } from '@/shared/application/errores/ErrorApi.ts'
 import { fechaDeHoy } from '@/shared/domain/fechaDeHoy.ts'
 import { useConstancia } from '@/shared/ui/constancia/contextoConstancia.ts'
+import { useAvisoDeFallo } from '@/shared/ui/constancia/useAvisoDeFallo.ts'
 import { mensajeDeError } from '@/shared/ui/mensajeDeError.ts'
 import { CLAVE_CONVOCATORIAS } from '../convocatoria/claves.ts'
 import { MOMENTO_DE_FRANJA, textoDeCupos, textoDeFecha } from '../convocatoria/textos.ts'
@@ -32,8 +33,8 @@ export function usePublicarConvocatoria() {
   const consultas = useQueryClient()
   const navegar = useNavigate()
   const constancia = useConstancia()
+  const fallo = useAvisoDeFallo()
   const [porConfirmar, setPorConfirmar] = useState<DatosDeConvocatoria | null>(null)
-  const hayAvisoDeFallo = useRef(false)
 
   const formulario = useForm<BorradorDeConvocatoria>({
     resolver: zodResolver(esquemaConvocatoria),
@@ -55,32 +56,13 @@ export function usePublicarConvocatoria() {
     },
     onError: (error, datos) => {
       if (esConvocatoriaRepetida(error) || esRechazoDelServidor(error)) return
-      hayAvisoDeFallo.current = true
-      constancia.avisarFallo({
+      fallo.avisar({
         titulo: 'No se publicó la convocatoria',
         detalle: `Lo que escribió se conserva. ${mensajeDeError(error)}`,
-        reintentar: () => publicar(datos),
+        reintentar: () => publicacion.mutate(datos),
       })
     },
   })
-
-  function publicar(datos: DatosDeConvocatoria) {
-    hayAvisoDeFallo.current = false
-    publicacion.mutate(datos)
-  }
-
-  /** Su «Reintentar» publicaría lo que se confirmó antes: deja de servir si se edita o se sale. */
-  function retirarAvisoDeFallo() {
-    if (!hayAvisoDeFallo.current) return
-    hayAvisoDeFallo.current = false
-    constancia.cerrar()
-  }
-
-  const retirarAlSalir = useRef(retirarAvisoDeFallo)
-  useEffect(() => {
-    retirarAlSalir.current = retirarAvisoDeFallo
-  })
-  useEffect(() => () => retirarAlSalir.current(), [])
 
   function pedirConfirmacion(campos: BorradorDeConvocatoria) {
     if (sePuedePublicar(campos, fechaDeHoy())) setPorConfirmar(campos)
@@ -91,7 +73,7 @@ export function usePublicarConvocatoria() {
     revisar: formulario.handleSubmit(pedirConfirmacion),
     alEditar: () => {
       if (publicacion.isError) publicacion.reset()
-      retirarAvisoDeFallo()
+      fallo.retirar()
     },
     publicando: publicacion.isPending,
     /** El turno que ya estaba publicado, si por eso no se pudo publicar. */
@@ -101,7 +83,8 @@ export function usePublicarConvocatoria() {
     confirmar: () => {
       if (porConfirmar === null) return
       setPorConfirmar(null)
-      publicar(porConfirmar)
+      fallo.retirar()
+      publicacion.mutate(porConfirmar)
     },
     volverARevisar: () => setPorConfirmar(null),
   }
