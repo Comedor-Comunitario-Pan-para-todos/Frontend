@@ -1,0 +1,201 @@
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { handlers } from '@/mocks/handlers.ts'
+import { periodoAnterior, periodoDe } from '@/modules/reportes/domain/periodoDeGestion.ts'
+import { nombreDelPeriodo } from '@/modules/reportes/ui/gestion/nombreDelPeriodo.ts'
+import { fechaDeHoy } from '@/shared/domain/fechaDeHoy.ts'
+import { iniciarSesionDePrueba, renderizarApp } from '../../../../app/renderizarApp.tsx'
+import { servidor } from '../../../../mocks/servidor.ts'
+
+const PRESIDENTE = 'mock-token.mock-2'
+const VOLUNTARIO = 'mock-token.mock-3'
+const DONANTE = 'mock-token.mock-4'
+const MES_ACTUAL = periodoDe(fechaDeHoy())
+const MES_PASADO = periodoAnterior(MES_ACTUAL)
+
+function reporte(periodo: string, cambios: Record<string, unknown> = {}) {
+  return {
+    periodo,
+    turnosEmitidos: 1450,
+    turnosAtendidos: 1420,
+    diasAtencion: 13,
+    descartesRegistrados: 4,
+    actasAutorizadas: 2,
+    asistenciaDiaria: [],
+    descartesPorUnidad: [
+      { unidadMedida: 'KG', cantidad: 7.5 },
+      { unidadMedida: 'L', cantidad: 6 },
+    ],
+    fotos: [],
+    ...cambios,
+  }
+}
+
+function responderPorMes(cambiosDelMes: Record<string, Record<string, unknown>> = {}) {
+  servidor.use(
+    http.get('*/api/reportes/gestion', ({ request }) => {
+      const periodo = new URL(request.url).searchParams.get('periodo') ?? ''
+      return HttpResponse.json(reporte(periodo, cambiosDelMes[periodo]))
+    }),
+  )
+}
+
+function cifra(titulo: string) {
+  const fila = screen
+    .getAllByRole('listitem')
+    .find((elemento) => elemento.textContent?.startsWith(titulo))
+  if (!fila) throw new Error(`No está la cifra ${titulo}`)
+  return fila
+}
+
+async function abrirInforme(token?: string) {
+  iniciarSesionDePrueba(token)
+  renderizarApp('/reportes/gestion')
+  await screen.findByText(`Informe de ${nombreDelPeriodo(MES_ACTUAL)}`)
+}
+
+describe('informe de gestión', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    servidor.use(...handlers)
+  })
+
+  it('muestra las cifras del mes actual con el aviso de privacidad', async () => {
+    responderPorMes()
+    await abrirInforme()
+
+    expect(screen.getByRole('heading', { name: 'Informe de gestión' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Mes del informe')).toHaveDisplayValue(
+      nombreDelPeriodo(MES_ACTUAL),
+    )
+    expect(screen.getByText('Solo cifras del comedor (Ley 1581)')).toBeInTheDocument()
+    expect(cifra('Raciones entregadas')).toHaveTextContent('1.420')
+    expect(cifra('Raciones entregadas')).toHaveTextContent('De 1.450 turnos entregados (98 %)')
+    expect(cifra('Días de atención')).toHaveTextContent('13')
+    expect(cifra('Descartes registrados')).toHaveTextContent('4')
+    expect(cifra('Actas autorizadas')).toHaveTextContent('2')
+    const descartado = screen.getByRole('region', { name: 'Lo descartado en el mes' })
+    expect(within(descartado).getByText('7,5 kg')).toBeInTheDocument()
+    expect(within(descartado).getByText('6 L')).toBeInTheDocument()
+  })
+
+  it('el Presidente de la JAC también lo ve', async () => {
+    responderPorMes()
+    await abrirInforme(PRESIDENTE)
+
+    expect(cifra('Raciones entregadas')).toHaveTextContent('1.420')
+  })
+
+  it('al elegir otro mes muestra sus cifras', async () => {
+    responderPorMes({ [MES_PASADO]: { turnosAtendidos: 980, turnosEmitidos: 1000 } })
+    await abrirInforme()
+
+    await userEvent.selectOptions(
+      screen.getByLabelText('Mes del informe'),
+      nombreDelPeriodo(MES_PASADO),
+    )
+
+    expect(
+      await screen.findByText(`Informe de ${nombreDelPeriodo(MES_PASADO)}`),
+    ).toBeInTheDocument()
+    expect(cifra('Raciones entregadas')).toHaveTextContent('980')
+    expect(cifra('Raciones entregadas')).toHaveTextContent('De 1.000 turnos entregados (98 %)')
+  })
+
+  it('ofrece los últimos 12 meses, empezando por el actual', async () => {
+    responderPorMes()
+    await abrirInforme()
+
+    const opciones = within(screen.getByLabelText('Mes del informe')).getAllByRole('option')
+    expect(opciones).toHaveLength(12)
+    expect(opciones[0]).toHaveTextContent(nombreDelPeriodo(MES_ACTUAL))
+    expect(opciones[1]).toHaveTextContent(nombreDelPeriodo(MES_PASADO))
+  })
+
+  it('un mes sin turnos ni descartes lo dice', async () => {
+    responderPorMes({
+      [MES_ACTUAL]: {
+        turnosEmitidos: 0,
+        turnosAtendidos: 0,
+        diasAtencion: 0,
+        descartesRegistrados: 0,
+        actasAutorizadas: 0,
+        descartesPorUnidad: [],
+      },
+    })
+    await abrirInforme()
+
+    expect(screen.getByText(`Sin actividad en ${nombreDelPeriodo(MES_ACTUAL)}`)).toBeInTheDocument()
+    expect(screen.queryByText('Raciones entregadas')).not.toBeInTheDocument()
+  })
+
+  it('un mes sin turnos pero con descartes muestra las cifras', async () => {
+    responderPorMes({
+      [MES_ACTUAL]: { turnosEmitidos: 0, turnosAtendidos: 0, diasAtencion: 0, actasAutorizadas: 0 },
+    })
+    await abrirInforme()
+
+    expect(cifra('Raciones entregadas')).toHaveTextContent('No se entregaron turnos')
+    expect(cifra('Descartes registrados')).toHaveTextContent('4')
+  })
+
+  it('un mes que solo tiene actas autorizadas muestra las cifras', async () => {
+    responderPorMes({
+      [MES_ACTUAL]: {
+        turnosEmitidos: 0,
+        turnosAtendidos: 0,
+        diasAtencion: 0,
+        descartesRegistrados: 0,
+        descartesPorUnidad: [],
+      },
+    })
+    await abrirInforme()
+
+    expect(cifra('Actas autorizadas')).toHaveTextContent('2')
+  })
+
+  it('un mes con turnos y sin descartes lo aclara', async () => {
+    responderPorMes({ [MES_ACTUAL]: { descartesRegistrados: 0, descartesPorUnidad: [] } })
+    await abrirInforme()
+
+    expect(screen.getByText('No se descartaron alimentos este mes.')).toBeInTheDocument()
+  })
+
+  it('un turno en singular', async () => {
+    responderPorMes({ [MES_ACTUAL]: { turnosEmitidos: 1, turnosAtendidos: 1 } })
+    await abrirInforme()
+
+    expect(cifra('Raciones entregadas')).toHaveTextContent('De 1 turno entregado (100 %)')
+  })
+
+  it('si falla la consulta permite reintentar', async () => {
+    responderPorMes()
+    servidor.use(
+      http.get(
+        '*/api/reportes/gestion',
+        () => HttpResponse.json({ statusCode: 500, message: 'Error' }, { status: 500 }),
+        { once: true },
+      ),
+    )
+    iniciarSesionDePrueba()
+    renderizarApp('/reportes/gestion')
+
+    expect(await screen.findByText('No se pudo cargar el informe')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
+
+    expect(await screen.findByText('1.420')).toBeInTheDocument()
+  })
+
+  it.each([VOLUNTARIO, DONANTE])('%s no puede entrar', async (token) => {
+    iniciarSesionDePrueba(token)
+    renderizarApp('/reportes/gestion')
+
+    expect(
+      await screen.findByText('Esta sección no está habilitada para su perfil'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Informe de gestión' })).not.toBeInTheDocument()
+  })
+})

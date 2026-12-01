@@ -22,6 +22,10 @@ export function periodoSiguiente(periodo: string): string {
   return moverMeses(periodo, 1)
 }
 
+export function periodosRecientes(hoy: string, cantidad: number): string[] {
+  return Array.from({ length: cantidad }, (_, atras) => moverMeses(periodoDe(hoy), -atras))
+}
+
 export function hayPeriodoSiguiente(periodo: string, hoy: string): boolean {
   return periodoSiguiente(periodo) <= periodoDe(hoy)
 }
