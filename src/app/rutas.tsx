@@ -251,7 +251,7 @@ export const rutas: RouteObject[] = [
           {
             path: '/convocatorias',
             element: (
-              <ConPermiso permiso="convocatorias.publicar" alternativa={<PaginaSinAcceso />}>
+              <ConPermiso permiso="convocatorias.ver" alternativa={<PaginaSinAcceso />}>
                 <Outlet />
               </ConPermiso>
             ),
@@ -259,29 +259,38 @@ export const rutas: RouteObject[] = [
               {
                 index: true,
                 lazy: async () => {
-                  const { PaginaConvocatorias } =
-                    await import('@/modules/convocatorias/ui/lista/PaginaConvocatorias.tsx')
-                  return { Component: PaginaConvocatorias }
+                  const { PaginaConvocatoriasSegunRol } =
+                    await import('./paginas/PaginaConvocatoriasSegunRol.tsx')
+                  return { Component: PaginaConvocatoriasSegunRol }
                 },
                 hydrateFallbackElement: <PantallaCarga />,
               },
               {
-                path: 'nueva',
-                lazy: async () => {
-                  const { PaginaPublicar } =
-                    await import('@/modules/convocatorias/ui/publicar/PaginaPublicar.tsx')
-                  return { Component: PaginaPublicar }
-                },
-                hydrateFallbackElement: <PantallaCarga />,
-              },
-              {
-                path: ':id',
-                lazy: async () => {
-                  const { PaginaDetalle } =
-                    await import('@/modules/convocatorias/ui/detalle/PaginaDetalle.tsx')
-                  return { Component: PaginaDetalle }
-                },
-                hydrateFallbackElement: <PantallaCarga />,
+                element: (
+                  <ConPermiso permiso="convocatorias.publicar" alternativa={<PaginaSinAcceso />}>
+                    <Outlet />
+                  </ConPermiso>
+                ),
+                children: [
+                  {
+                    path: 'nueva',
+                    lazy: async () => {
+                      const { PaginaPublicar } =
+                        await import('@/modules/convocatorias/ui/publicar/PaginaPublicar.tsx')
+                      return { Component: PaginaPublicar }
+                    },
+                    hydrateFallbackElement: <PantallaCarga />,
+                  },
+                  {
+                    path: ':id',
+                    lazy: async () => {
+                      const { PaginaDetalle } =
+                        await import('@/modules/convocatorias/ui/detalle/PaginaDetalle.tsx')
+                      return { Component: PaginaDetalle }
+                    },
+                    hydrateFallbackElement: <PantallaCarga />,
+                  },
+                ],
               },
             ],
           },
