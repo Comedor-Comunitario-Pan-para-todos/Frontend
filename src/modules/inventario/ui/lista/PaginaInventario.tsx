@@ -1,6 +1,8 @@
 import { LoaderCircle, PackageOpen, PackagePlus } from 'lucide-react'
 import { useState } from 'react'
 import { usePermiso } from '@/modules/auth/index.ts'
+import { FormularioDescarte } from '@/modules/descartes/ui/registro/FormularioDescarte.tsx'
+import type { Lote } from '@/modules/inventario/domain/Lote.ts'
 import { fechaDeHoy } from '@/shared/domain/fechaDeHoy.ts'
 import { Alerta } from '@/shared/ui/Alerta.tsx'
 import { AvisoCentrado } from '@/shared/ui/AvisoCentrado.tsx'
@@ -52,7 +54,12 @@ function EsperaDelInventario() {
   )
 }
 
-function TablaDeLotes({ lista }: { readonly lista: ListaDeLotes }) {
+interface TablaDeLotesProps {
+  readonly lista: ListaDeLotes
+  readonly alDescartar: ((lote: Lote) => void) | null
+}
+
+function TablaDeLotes({ lista, alDescartar }: TablaDeLotesProps) {
   const { pagina, buscando } = lista
   if (!pagina || pagina.lotes.length === 0) return null
   const hoy = fechaDeHoy()
@@ -71,10 +78,16 @@ function TablaDeLotes({ lista }: { readonly lista: ListaDeLotes }) {
           <span className="w-40 shrink-0">Cantidad</span>
           <span className="w-64 shrink-0">Fechas</span>
           <span className="w-52 shrink-0">Vencimiento</span>
+          {alDescartar && <span className="w-touch shrink-0" />}
         </div>
         <ul className="flex flex-col gap-3 md:grid md:grid-cols-2 xl:flex xl:gap-0 xl:divide-y xl:divide-hairline">
           {pagina.lotes.map((lote) => (
-            <FilaLote key={lote.id} lote={lote} hoy={hoy} />
+            <FilaLote
+              key={lote.id}
+              lote={lote}
+              hoy={hoy}
+              alDescartar={alDescartar && (() => alDescartar(lote))}
+            />
           ))}
         </ul>
       </div>
@@ -96,6 +109,9 @@ export function PaginaInventario() {
   const puedeRegistrar = usePermiso('inventario.registrar')
   const [registrando, setRegistrando] = useState(false)
   const cerrarRegistro = () => setRegistrando(false)
+  const puedeDescartar = usePermiso('inventario.descartar')
+  const [descartando, setDescartando] = useState<Lote | null>(null)
+  const cerrarDescarte = () => setDescartando(null)
 
   return (
     <div className="mx-auto flex w-full max-w-wide flex-col gap-6">
@@ -160,7 +176,9 @@ export function PaginaInventario() {
           </AvisoCentrado>
         )}
 
-        {lista.estado === 'listo' && <TablaDeLotes lista={lista} />}
+        {lista.estado === 'listo' && (
+          <TablaDeLotes lista={lista} alDescartar={puedeDescartar ? setDescartando : null} />
+        )}
 
         {sinResultados && lista.conFiltros && (
           <Boton variante="secundario" onClick={lista.quitarFiltros} className="md:self-start">
@@ -171,6 +189,14 @@ export function PaginaInventario() {
 
       <HojaInferior abierta={registrando} titulo="Registrar lote" alCerrar={cerrarRegistro}>
         {registrando && <FormularioRegistrarLote alTerminar={cerrarRegistro} />}
+      </HojaInferior>
+
+      <HojaInferior
+        abierta={descartando !== null}
+        titulo="Descartar alimentos"
+        alCerrar={cerrarDescarte}
+      >
+        {descartando && <FormularioDescarte lote={descartando} alTerminar={cerrarDescarte} />}
       </HojaInferior>
     </div>
   )

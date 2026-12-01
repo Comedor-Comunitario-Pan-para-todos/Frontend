@@ -74,7 +74,6 @@ export function reiniciarDescartesMock(): void {
   sembrados = false
 }
 
-// Se siembra en la primera petición: para entonces ya existen los lotes y las cuentas.
 function sembrar(): void {
   if (sembrados) return
   sembrados = true
@@ -85,7 +84,6 @@ function sembrar(): void {
   for (const semilla of SEMILLAS) {
     const lote = loteMockPorInsumo(semilla.insumo)
     if (!lote) continue
-    descontarDeLoteMock(lote.id, semilla.cantidad)
     descartes.push({
       id: nuevoId(),
       loteId: lote.id,

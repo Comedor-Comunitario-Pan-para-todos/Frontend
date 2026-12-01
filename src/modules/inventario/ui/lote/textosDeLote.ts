@@ -13,6 +13,10 @@ const UNIDAD_EN_PLURAL: Record<UnidadDeMedida, string> = {
   UNIDAD: 'unidades',
 }
 
+export function nombreDeUnidad(unidad: UnidadDeMedida): string {
+  return UNIDAD_EN_PLURAL[unidad]
+}
+
 const NUMERO = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 3 })
 
 export function formatearCantidad(cantidad: number, unidad: UnidadDeMedida): string {
