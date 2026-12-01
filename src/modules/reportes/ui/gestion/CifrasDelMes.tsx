@@ -14,10 +14,11 @@ function detalleDeRaciones(reporte: ReporteGestion): string {
 
 export function CifrasDelMes({ reporte }: { readonly reporte: ReporteGestion }) {
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-3 xl:grid-cols-4">
       <CifraDeGestion
         icono={UtensilsCrossed}
         tono="exito"
+        destacada
         titulo="Raciones entregadas"
         valor={reporte.turnosAtendidos}
         detalle={detalleDeRaciones(reporte)}
@@ -34,14 +35,12 @@ export function CifrasDelMes({ reporte }: { readonly reporte: ReporteGestion }) 
         tono="aviso"
         titulo="Descartes registrados"
         valor={reporte.descartesRegistrados}
-        detalle="Alimentos dados de baja"
       />
       <CifraDeGestion
         icono={FileCheck}
         tono="neutro"
         titulo="Actas autorizadas"
         valor={reporte.actasAutorizadas}
-        detalle="Actas de descarte firmadas"
       />
     </ul>
   )

@@ -2,10 +2,10 @@ import type { LucideIcon } from 'lucide-react'
 
 type TonoDeCifra = 'exito' | 'aviso' | 'neutro'
 
-const TONOS: Record<TonoDeCifra, { fondo: string; icono: string }> = {
-  exito: { fondo: 'bg-success-soft', icono: 'text-success' },
-  aviso: { fondo: 'bg-warning-soft', icono: 'text-warning' },
-  neutro: { fondo: 'bg-surface border border-hairline', icono: 'text-ink-muted' },
+const ICONOS: Record<TonoDeCifra, string> = {
+  exito: 'text-success',
+  aviso: 'text-warning',
+  neutro: 'text-ink-muted',
 }
 
 const NUMERO = new Intl.NumberFormat('es-CO')
@@ -15,7 +15,8 @@ interface CifraDeGestionProps {
   readonly tono: TonoDeCifra
   readonly titulo: string
   readonly valor: number
-  readonly detalle: string
+  readonly detalle?: string
+  readonly destacada?: boolean
 }
 
 export function CifraDeGestion({
@@ -24,17 +25,20 @@ export function CifraDeGestion({
   titulo,
   valor,
   detalle,
+  destacada = false,
 }: CifraDeGestionProps) {
-  const { fondo, icono } = TONOS[tono]
-
   return (
-    <li className={`flex flex-col gap-2 rounded-lg p-4 ${fondo}`}>
+    <li
+      className={`flex flex-col gap-1 rounded-lg p-4 ${destacada ? 'bg-success-soft' : 'border border-hairline bg-surface'}`}
+    >
       <p className="flex items-center gap-2 text-label font-medium text-ink-secondary">
-        <Icono aria-hidden="true" className={`size-5 shrink-0 ${icono}`} />
+        <Icono aria-hidden="true" className={`size-5 shrink-0 ${ICONOS[tono]}`} />
         {titulo}
       </p>
-      <p className="font-mono text-display font-bold text-ink">{NUMERO.format(valor)}</p>
-      <p className="text-label text-ink-secondary">{detalle}</p>
+      <p className={`font-mono font-bold text-ink ${destacada ? 'text-display' : 'text-heading'}`}>
+        {NUMERO.format(valor)}
+      </p>
+      {detalle && <p className="text-label text-ink-secondary">{detalle}</p>}
     </li>
   )
 }

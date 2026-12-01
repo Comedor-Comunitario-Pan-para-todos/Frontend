@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { handlers } from '@/mocks/handlers.ts'
 import { periodoAnterior, periodoDe } from '@/modules/reportes/domain/periodoDeGestion.ts'
 import { nombreDelPeriodo } from '@/modules/reportes/ui/gestion/nombreDelPeriodo.ts'
+import { nombreDelDia } from '@/modules/reportes/ui/gestion/textosDelDia.ts'
 import { fechaDeHoy } from '@/shared/domain/fechaDeHoy.ts'
 import { iniciarSesionDePrueba, renderizarApp } from '../../../../app/renderizarApp.tsx'
 import { servidor } from '../../../../mocks/servidor.ts'
@@ -50,6 +51,12 @@ function cifra(titulo: string) {
   return fila
 }
 
+function barra(grafico: HTMLElement, dia: string) {
+  const elemento = grafico.querySelector(`[data-fecha="${MES_ACTUAL}-${dia}"]`)
+  if (!elemento) throw new Error(`No está la barra del día ${dia}`)
+  return elemento
+}
+
 async function abrirInforme(token?: string) {
   iniciarSesionDePrueba(token)
   renderizarApp('/reportes/gestion')
@@ -74,8 +81,10 @@ describe('informe de gestión', () => {
     expect(cifra('Raciones entregadas')).toHaveTextContent('1.420')
     expect(cifra('Raciones entregadas')).toHaveTextContent('De 1.450 turnos entregados (98 %)')
     expect(cifra('Días de atención')).toHaveTextContent('13')
-    expect(cifra('Descartes registrados')).toHaveTextContent('4')
-    expect(cifra('Actas autorizadas')).toHaveTextContent('2')
+    expect(cifra('Días de atención')).toHaveTextContent('Con al menos una ración entregada')
+    expect(cifra('Descartes registrados')).toHaveTextContent(/^Descartes registrados4$/)
+    expect(cifra('Actas autorizadas')).toHaveTextContent(/^Actas autorizadas2$/)
+    expect(cifra('Actas autorizadas').querySelectorAll('p')).toHaveLength(2)
     const descartado = screen.getByRole('region', { name: 'Lo descartado en el mes' })
     expect(within(descartado).getByText('7,5 kg')).toBeInTheDocument()
     expect(within(descartado).getByText('6 L')).toBeInTheDocument()
@@ -168,6 +177,50 @@ describe('informe de gestión', () => {
     await abrirInforme()
 
     expect(cifra('Raciones entregadas')).toHaveTextContent('De 1 turno entregado (100 %)')
+  })
+
+  it('grafica las raciones de cada día y señala el de más raciones', async () => {
+    responderPorMes({
+      [MES_ACTUAL]: {
+        asistenciaDiaria: [
+          { fecha: `${MES_ACTUAL}-03`, turnosEmitidos: 43, turnosAtendidos: 41 },
+          { fecha: `${MES_ACTUAL}-05`, turnosEmitidos: 52, turnosAtendidos: 51 },
+          { fecha: `${MES_ACTUAL}-07`, turnosEmitidos: 40, turnosAtendidos: 38 },
+          { fecha: `${MES_ACTUAL}-09`, turnosEmitidos: 3, turnosAtendidos: 0 },
+        ],
+      },
+    })
+    await abrirInforme()
+
+    const grafico = screen.getByRole('region', { name: 'Raciones entregadas por día' })
+    expect(within(grafico).getByText('Día con más raciones')).toBeInTheDocument()
+    expect(within(grafico).getByText(/51 raciones de 52 turnos/)).toBeInTheDocument()
+
+    const filas = within(within(grafico).getByRole('table')).getAllByRole('row').slice(1)
+    expect(filas.map((fila) => fila.textContent)).toEqual([
+      `${nombreDelDia(`${MES_ACTUAL}-03`)}4143`,
+      `${nombreDelDia(`${MES_ACTUAL}-05`)}5152`,
+      `${nombreDelDia(`${MES_ACTUAL}-07`)}3840`,
+      `${nombreDelDia(`${MES_ACTUAL}-09`)}03`,
+    ])
+    expect(barra(grafico, '09').querySelector('rect.fill-primary')).toBeNull()
+
+    const alturaDe = (dia: string) =>
+      Number(barra(grafico, dia).querySelector('rect.fill-primary')?.getAttribute('height'))
+    expect(alturaDe('05') / alturaDe('07')).toBeCloseTo(51 / 38)
+
+    await userEvent.hover(barra(grafico, '07'))
+
+    expect(within(grafico).queryByText('Día con más raciones')).not.toBeInTheDocument()
+    expect(within(grafico).getByText(/38 raciones de 40 turnos/)).toBeInTheDocument()
+  })
+
+  it('un mes sin días de atención lo dice en el gráfico', async () => {
+    responderPorMes()
+    await abrirInforme()
+
+    const grafico = screen.getByRole('region', { name: 'Raciones entregadas por día' })
+    expect(within(grafico).getByText('Este mes no hubo días de atención.')).toBeInTheDocument()
   })
 
   it('si falla la consulta permite reintentar', async () => {

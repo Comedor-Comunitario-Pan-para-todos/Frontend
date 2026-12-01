@@ -7,6 +7,7 @@ import { Boton } from '@/shared/ui/Boton.tsx'
 import { mensajeDeError } from '@/shared/ui/mensajeDeError.ts'
 import { CifrasDelMes } from './CifrasDelMes.tsx'
 import { DescartesDelMes } from './DescartesDelMes.tsx'
+import { GraficoAsistencia } from './GraficoAsistencia.tsx'
 import { nombreDelPeriodo } from './nombreDelPeriodo.ts'
 import { SelectorPeriodo } from './SelectorPeriodo.tsx'
 import { useReporteGestion } from './useReporteGestion.ts'
@@ -79,6 +80,7 @@ export function PaginaGestion() {
             ) : (
               <>
                 <CifrasDelMes reporte={reporte} />
+                <GraficoAsistencia dias={reporte.asistenciaDiaria} />
                 <DescartesDelMes descartes={reporte.descartesPorUnidad} />
               </>
             )}
