@@ -67,6 +67,31 @@ import { AutorizacionTutorHttpRepository } from '@/modules/beneficiarios/infrast
 import { BeneficiarioHttpRepository } from '@/modules/beneficiarios/infrastructure/http/BeneficiarioHttpRepository.ts'
 import { ConsentimientoHttpRepository } from '@/modules/beneficiarios/infrastructure/http/ConsentimientoHttpRepository.ts'
 import {
+  crearCancelarTurno,
+  type CancelarTurno,
+} from '@/modules/convocatorias/application/cancelarTurno.ts'
+import {
+  crearConfirmarTurno,
+  type ConfirmarTurno,
+} from '@/modules/convocatorias/application/confirmarTurno.ts'
+import {
+  crearConsultarConvocatorias,
+  type ConsultarConvocatorias,
+} from '@/modules/convocatorias/application/consultarConvocatorias.ts'
+import {
+  crearConsultarConvocatoriasDelVoluntario,
+  type ConsultarConvocatoriasDelVoluntario,
+} from '@/modules/convocatorias/application/consultarConvocatoriasDelVoluntario.ts'
+import {
+  crearConsultarDetalle,
+  type ConsultarDetalle,
+} from '@/modules/convocatorias/application/consultarDetalle.ts'
+import {
+  crearPublicarConvocatoria,
+  type PublicarConvocatoria,
+} from '@/modules/convocatorias/application/publicarConvocatoria.ts'
+import { ConvocatoriasHttpRepository } from '@/modules/convocatorias/infrastructure/http/ConvocatoriasHttpRepository.ts'
+import {
   crearConsultarDescartes,
   type ConsultarDescartes,
 } from '@/modules/descartes/application/consultarDescartes.ts'
@@ -194,6 +219,12 @@ export interface Dependencias {
   readonly consultarDescartes: ConsultarDescartes
   readonly registrarDescarte: RegistrarDescarte
   readonly consultarReporteGestion: ConsultarReporteGestion
+  readonly consultarConvocatorias: ConsultarConvocatorias
+  readonly consultarConvocatoriasDelVoluntario: ConsultarConvocatoriasDelVoluntario
+  readonly consultarDetalleDeConvocatoria: ConsultarDetalle
+  readonly publicarConvocatoria: PublicarConvocatoria
+  readonly confirmarTurno: ConfirmarTurno
+  readonly cancelarTurno: CancelarTurno
 }
 
 export function crearDependencias({ apiBaseUrl }: Pick<Entorno, 'apiBaseUrl'>): Dependencias {
@@ -222,6 +253,7 @@ export function crearDependencias({ apiBaseUrl }: Pick<Entorno, 'apiBaseUrl'>): 
   const inventario = new InventarioHttpRepository(http)
   const descartes = new DescartesHttpRepository(http)
   const reporteGestion = new ReporteGestionHttpRepository(http)
+  const convocatorias = new ConvocatoriasHttpRepository(http)
   const hoy = () => fechaDeHoy()
 
   return {
@@ -278,5 +310,14 @@ export function crearDependencias({ apiBaseUrl }: Pick<Entorno, 'apiBaseUrl'>): 
     consultarDescartes: crearConsultarDescartes({ repositorio: descartes }),
     registrarDescarte: crearRegistrarDescarte({ repositorio: descartes }),
     consultarReporteGestion: crearConsultarReporteGestion({ repositorio: reporteGestion, hoy }),
+    consultarConvocatorias: crearConsultarConvocatorias({ repositorio: convocatorias, hoy }),
+    consultarConvocatoriasDelVoluntario: crearConsultarConvocatoriasDelVoluntario({
+      repositorio: convocatorias,
+      hoy,
+    }),
+    consultarDetalleDeConvocatoria: crearConsultarDetalle({ repositorio: convocatorias }),
+    publicarConvocatoria: crearPublicarConvocatoria({ repositorio: convocatorias, hoy }),
+    confirmarTurno: crearConfirmarTurno({ repositorio: convocatorias }),
+    cancelarTurno: crearCancelarTurno({ repositorio: convocatorias }),
   }
 }
