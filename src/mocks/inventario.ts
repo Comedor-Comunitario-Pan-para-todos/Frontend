@@ -221,6 +221,28 @@ export function reiniciarInventarioMock(): void {
   for (const semilla of SEMILLAS) lotes.push(desdeSemilla(semilla))
 }
 
+export function loteMock(id: string): LoteMock | undefined {
+  return lotes.find((lote) => lote.id === id)
+}
+
+export function loteMockPorInsumo(insumo: string): LoteMock | undefined {
+  return lotes.find((lote) => lote.nombreInsumo === insumo)
+}
+
+// Un lote que se descarta completo queda DESCARTADO, no AGOTADO.
+export function descontarDeLoteMock(id: string, cantidad: number): void {
+  lotes = lotes.map((lote) => {
+    if (lote.id !== id) return lote
+    const cantidadActual = Math.round((lote.cantidadActual - cantidad) * 100) / 100
+    return {
+      ...lote,
+      cantidadActual,
+      estado: cantidadActual <= 0 ? 'DESCARTADO' : lote.estado,
+      updatedAt: new Date().toISOString(),
+    }
+  })
+}
+
 function erroresDeRegistro(cuerpo: Record<string, unknown>): string[] {
   const errores = camposDesconocidos(cuerpo, CAMPOS)
   if (texto(cuerpo.nombreInsumo).length < 2) {

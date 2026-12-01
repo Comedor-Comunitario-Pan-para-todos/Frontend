@@ -3,6 +3,7 @@ import type { Rol } from '@/modules/auth/domain/Usuario.ts'
 import { crearHandlersBeneficiarios } from './beneficiarios.ts'
 import { crearHandlersCuentas } from './cuentas.ts'
 import { demora } from './demora.ts'
+import { crearHandlersDescartes } from './descartes.ts'
 import { crearHandlersExcepciones } from './excepciones.ts'
 import { crearHandlersInduccion } from './induccion.ts'
 import { crearHandlersInventario } from './inventario.ts'
@@ -83,4 +84,5 @@ export const handlers = [
   ...crearHandlersRetencion(buscarPorToken),
   ...crearHandlersCuentas(buscarPorToken, USUARIOS_MOCK),
   ...crearHandlersInventario(buscarPorToken),
+  ...crearHandlersDescartes(buscarPorToken),
 ]
