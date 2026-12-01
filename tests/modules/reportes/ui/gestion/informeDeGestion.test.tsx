@@ -280,6 +280,29 @@ describe('informe de gestión', () => {
     expect(await screen.findByText('1.420')).toBeInTheDocument()
   })
 
+  it.each([
+    ['la Coordinadora', undefined],
+    ['el Presidente de la JAC', PRESIDENTE],
+  ])('%s entra desde Reportes y vuelve', async (_rol, token) => {
+    responderPorMes()
+    iniciarSesionDePrueba(token)
+    renderizarApp('/reportes')
+
+    await userEvent.click(await screen.findByRole('link', { name: /Informe de gestión/ }))
+    expect(await screen.findByRole('heading', { name: 'Informe de gestión' })).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('link', { name: 'Volver a reportes' }))
+    expect(await screen.findByRole('heading', { name: 'Reportes', level: 1 })).toBeInTheDocument()
+  })
+
+  it('el Donante no ve la entrada al informe en Reportes', async () => {
+    iniciarSesionDePrueba(DONANTE)
+    renderizarApp('/reportes')
+
+    expect(await screen.findByText('Este módulo estará disponible pronto.')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Informe de gestión/ })).not.toBeInTheDocument()
+  })
+
   it.each([VOLUNTARIO, DONANTE])('%s no puede entrar', async (token) => {
     iniciarSesionDePrueba(token)
     renderizarApp('/reportes/gestion')
