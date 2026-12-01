@@ -7,6 +7,7 @@ import { crearHandlersDescartes } from './descartes.ts'
 import { crearHandlersExcepciones } from './excepciones.ts'
 import { crearHandlersInduccion } from './induccion.ts'
 import { crearHandlersInventario } from './inventario.ts'
+import { crearHandlersReporteGestion } from './reporteGestion.ts'
 import { crearHandlersReportes } from './reportes.ts'
 import { crearHandlersRetencion } from './retencion.ts'
 import { crearHandlersTurnos } from './turnos.ts'
@@ -85,4 +86,5 @@ export const handlers = [
   ...crearHandlersCuentas(buscarPorToken, USUARIOS_MOCK),
   ...crearHandlersInventario(buscarPorToken),
   ...crearHandlersDescartes(buscarPorToken),
+  ...crearHandlersReporteGestion(buscarPorToken),
 ]

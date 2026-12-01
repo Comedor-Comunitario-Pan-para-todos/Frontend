@@ -51,6 +51,10 @@ function turnosDelDia(fecha: string): TurnoMock[] {
   return turnos.filter((turno) => fechaDe(turno) === fecha)
 }
 
+export function cantidadDeTurnosMock(fecha: string): number {
+  return turnosDelDia(fecha).length
+}
+
 export function turnoMock(id: string): TurnoMock | undefined {
   return turnos.find((turno) => turno.id === id)
 }
