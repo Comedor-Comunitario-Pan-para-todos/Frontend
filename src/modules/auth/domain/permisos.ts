@@ -28,6 +28,12 @@ export type Permiso =
   | 'retencion.gestionar'
   /** Crear, editar, desactivar y reactivar cuentas de usuario (RF-25). */
   | 'cuentas.gestionar'
+  /** Entrar a las convocatorias de voluntarios (RF-13). */
+  | 'convocatorias.ver'
+  /** Publicar convocatorias y ver quién confirmó cada turno (RF-13, HU-14). */
+  | 'convocatorias.publicar'
+  /** Ver las convocatorias, confirmar los turnos y cancelar los propios (RF-13, HU-15). */
+  | 'convocatorias.responder'
 
 const MATRIZ: Record<Permiso, readonly Rol[]> = {
   'inicio.ver': ROLES,
@@ -47,6 +53,9 @@ const MATRIZ: Record<Permiso, readonly Rol[]> = {
   'reportes.verGestion': ['COORDINADORA', 'PRESIDENTE_JAC'],
   'retencion.gestionar': ['COORDINADORA'],
   'cuentas.gestionar': ['COORDINADORA'],
+  'convocatorias.ver': ['COORDINADORA', 'VOLUNTARIO'],
+  'convocatorias.publicar': ['COORDINADORA'],
+  'convocatorias.responder': ['VOLUNTARIO'],
 }
 
 export function tienePermiso(usuario: Usuario | null, permiso: Permiso): boolean {
