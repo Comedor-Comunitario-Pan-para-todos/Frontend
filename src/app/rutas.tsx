@@ -248,6 +248,52 @@ export const rutas: RouteObject[] = [
               },
             ],
           },
+          {
+            path: '/convocatorias',
+            element: (
+              <ConPermiso permiso="convocatorias.ver" alternativa={<PaginaSinAcceso />}>
+                <Outlet />
+              </ConPermiso>
+            ),
+            children: [
+              {
+                index: true,
+                lazy: async () => {
+                  const { PaginaConvocatoriasSegunRol } =
+                    await import('./paginas/PaginaConvocatoriasSegunRol.tsx')
+                  return { Component: PaginaConvocatoriasSegunRol }
+                },
+                hydrateFallbackElement: <PantallaCarga />,
+              },
+              {
+                element: (
+                  <ConPermiso permiso="convocatorias.publicar" alternativa={<PaginaSinAcceso />}>
+                    <Outlet />
+                  </ConPermiso>
+                ),
+                children: [
+                  {
+                    path: 'nueva',
+                    lazy: async () => {
+                      const { PaginaPublicar } =
+                        await import('@/modules/convocatorias/ui/publicar/PaginaPublicar.tsx')
+                      return { Component: PaginaPublicar }
+                    },
+                    hydrateFallbackElement: <PantallaCarga />,
+                  },
+                  {
+                    path: ':id',
+                    lazy: async () => {
+                      const { PaginaDetalle } =
+                        await import('@/modules/convocatorias/ui/detalle/PaginaDetalle.tsx')
+                      return { Component: PaginaDetalle }
+                    },
+                    hydrateFallbackElement: <PantallaCarga />,
+                  },
+                ],
+              },
+            ],
+          },
           { path: '*', element: <PaginaNoEncontrada /> },
         ],
       },

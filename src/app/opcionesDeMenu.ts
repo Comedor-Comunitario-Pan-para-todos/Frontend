@@ -1,4 +1,4 @@
-import { UserCog, type LucideIcon } from 'lucide-react'
+import { CalendarCheck, UserCog, type LucideIcon } from 'lucide-react'
 import type { Permiso } from '@/modules/auth/domain/permisos.ts'
 
 export interface OpcionDeMenu {
@@ -9,7 +9,22 @@ export interface OpcionDeMenu {
   readonly Icono: LucideIcon
 }
 
+/** Cada rol ve una sola opción por ruta: «Convocatorias» se describe según lo que puede hacer. */
 export const OPCIONES_DE_MENU: readonly OpcionDeMenu[] = [
+  {
+    ruta: '/convocatorias',
+    nombre: 'Convocatorias',
+    descripcion: 'Publicar turnos y ver quién confirmó',
+    permiso: 'convocatorias.publicar',
+    Icono: CalendarCheck,
+  },
+  {
+    ruta: '/convocatorias',
+    nombre: 'Convocatorias',
+    descripcion: 'Confirmar turnos y ver los suyos',
+    permiso: 'convocatorias.responder',
+    Icono: CalendarCheck,
+  },
   {
     ruta: '/cuentas',
     nombre: 'Gestión de usuarios',

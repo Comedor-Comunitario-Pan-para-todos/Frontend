@@ -1,15 +1,18 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
 import { TIPOS_DE_EXCEPCION } from '@/modules/excepciones/domain/ExcepcionEntrega.ts'
-import { LARGO_MAXIMO_JUSTIFICACION } from '@/modules/excepciones/domain/reglasDeExcepcion.ts'
+import {
+  CANTIDAD_MINIMA,
+  LARGO_MAXIMO_JUSTIFICACION,
+} from '@/modules/excepciones/domain/reglasDeExcepcion.ts'
 import type { Autorizador } from '@/shared/domain/Autorizador.ts'
 import { Alerta } from '@/shared/ui/Alerta.tsx'
 import { Boton } from '@/shared/ui/Boton.tsx'
 import { CampoAutorizador } from '@/shared/ui/CampoAutorizador.tsx'
+import { CampoCantidad } from '@/shared/ui/CampoCantidad.tsx'
 import { CampoAreaTexto } from '@/shared/ui/CampoAreaTexto.tsx'
 import { SelectorOpciones } from '@/shared/ui/SelectorOpciones.tsx'
 import { NOMBRE_DE_TIPO } from '../excepcion/textos.ts'
-import { CampoCantidad } from './CampoCantidad.tsx'
 import { esquemaExcepcion, type CamposExcepcion } from './esquemaExcepcion.ts'
 import { useAutorizadores } from './useAutorizadores.ts'
 
@@ -68,7 +71,14 @@ export function FormularioExcepcion({
       <Controller
         control={control}
         name="cantidad"
-        render={({ field }) => <CampoCantidad valor={field.value} alCambiar={field.onChange} />}
+        render={({ field }) => (
+          <CampoCantidad
+            etiqueta="Cantidad"
+            minimo={CANTIDAD_MINIMA}
+            valor={field.value}
+            alCambiar={field.onChange}
+          />
+        )}
       />
       <Controller
         control={control}

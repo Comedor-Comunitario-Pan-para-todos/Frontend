@@ -1,8 +1,9 @@
 import { Minus, Plus, type LucideIcon } from 'lucide-react'
 import { useId } from 'react'
-import { CANTIDAD_MINIMA } from '@/modules/excepciones/domain/reglasDeExcepcion.ts'
 
 interface CampoCantidadProps {
+  readonly etiqueta: string
+  readonly minimo: number
   readonly valor: number
   readonly alCambiar: (valor: number) => void
 }
@@ -28,20 +29,20 @@ function BotonPaso({ nombre, Icono, deshabilitado = false, alPresionar }: BotonP
   )
 }
 
-/** Cuántas raciones o mercados. Se cambia con los botones: así nunca queda vacía ni en cero. */
-export function CampoCantidad({ valor, alCambiar }: CampoCantidadProps) {
+/** Un número entero que se cambia con los botones: así nunca queda vacío ni por debajo del mínimo. */
+export function CampoCantidad({ etiqueta, minimo, valor, alCambiar }: CampoCantidadProps) {
   const idEtiqueta = useId()
 
   return (
     <div role="group" aria-labelledby={idEtiqueta} className="flex flex-col gap-1">
       <span id={idEtiqueta} className="text-label font-medium text-ink">
-        Cantidad
+        {etiqueta}
       </span>
       <div className="flex gap-2">
         <BotonPaso
           nombre="Quitar uno"
           Icono={Minus}
-          deshabilitado={valor <= CANTIDAD_MINIMA}
+          deshabilitado={valor <= minimo}
           alPresionar={() => alCambiar(valor - 1)}
         />
         <output className="flex h-touch flex-1 items-center justify-center rounded-md border border-hairline bg-surface-subtle font-mono text-body font-medium text-ink">

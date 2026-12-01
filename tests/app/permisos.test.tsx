@@ -22,10 +22,22 @@ describe('permisos por rol', () => {
     [
       'Coordinadora',
       COORDINADORA,
-      ['Inicio', 'Turnos', 'Beneficiarios', 'Inventario', 'Reportes', 'Gestión de usuarios'],
+      [
+        'Inicio',
+        'Turnos',
+        'Beneficiarios',
+        'Inventario',
+        'Reportes',
+        'Convocatorias',
+        'Gestión de usuarios',
+      ],
     ],
     ['Presidente', PRESIDENTE, ['Inicio', 'Reportes']],
-    ['Voluntario', VOLUNTARIO, ['Inicio', 'Turnos', 'Beneficiarios', 'Inventario']],
+    [
+      'Voluntario',
+      VOLUNTARIO,
+      ['Inicio', 'Turnos', 'Beneficiarios', 'Inventario', 'Convocatorias'],
+    ],
     ['Donante', DONANTE, ['Inicio', 'Aportes', 'Reportes']],
   ])('el menú de %s solo muestra sus módulos', async (_rol, token, esperados) => {
     iniciarSesionDePrueba(token)
@@ -41,6 +53,8 @@ describe('permisos por rol', () => {
   it.each([
     ['Presidente', PRESIDENTE, '/beneficiarios'],
     ['Voluntario', VOLUNTARIO, '/reportes'],
+    ['Voluntario', VOLUNTARIO, '/convocatorias/nueva'],
+    ['Donante', DONANTE, '/convocatorias'],
     ['Donante', DONANTE, '/turnos'],
     ['Coordinadora', COORDINADORA, '/aportes'],
   ])('%s no entra por la dirección a %s', async (_rol, token, ruta) => {
