@@ -61,3 +61,16 @@ export function textoDeCupos(cupos: number): string {
 export function textoDeFaltantes(faltan: number): string {
   return faltan === 1 ? 'Falta 1' : `Faltan ${faltan}`
 }
+
+/** Lo que le importa a quien va a confirmar: «Quedan 2 de 6 cupos». */
+export function textoDeCuposLibres(libres: number, cupos: number): string {
+  return `${libres === 1 ? 'Queda 1' : `Quedan ${libres}`} de ${textoDeCupos(cupos)}`
+}
+
+/** «sábado 5 de diciembre, 8:00 a. m.», para ir dentro de una frase. */
+export function textoDeTurno({
+  fecha,
+  horaInicio,
+}: Pick<Convocatoria, 'fecha' | 'horaInicio'>): string {
+  return `${enFrase(textoDeFecha(fecha))}, ${textoDeHora(horaInicio)}`
+}
