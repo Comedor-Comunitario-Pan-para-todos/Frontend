@@ -3,7 +3,7 @@ import { Controller } from 'react-hook-form'
 import { MOTIVOS_DE_DESCARTE } from '@/modules/descartes/domain/motivoDeDescarte.ts'
 import { LARGO_MAXIMO_EVALUADO_POR } from '@/modules/descartes/domain/reglasDeDescarte.ts'
 import type { Lote } from '@/modules/inventario/domain/Lote.ts'
-import { formatearCantidad, nombreDeUnidad } from '@/modules/inventario/ui/lote/textosDeLote.ts'
+import { nombreDeUnidad } from '@/modules/inventario/ui/lote/textosDeLote.ts'
 import { Alerta } from '@/shared/ui/Alerta.tsx'
 import { Boton } from '@/shared/ui/Boton.tsx'
 import { CampoAutorizador } from '@/shared/ui/CampoAutorizador.tsx'
@@ -11,6 +11,7 @@ import { CampoSeleccion } from '@/shared/ui/CampoSeleccion.tsx'
 import { CampoTexto } from '@/shared/ui/CampoTexto.tsx'
 import { mensajeDeError } from '@/shared/ui/mensajeDeError.ts'
 import { NOMBRE_DE_MOTIVO } from '../descarte/textosDeDescarte.ts'
+import { LoteADescartar } from './LoteADescartar.tsx'
 import { useAutorizadores } from './useAutorizadores.ts'
 import { useDescartarLote } from './useDescartarLote.ts'
 
@@ -22,18 +23,6 @@ const OPCIONES_DE_MOTIVO = [
 interface FormularioDescarteProps {
   readonly lote: Lote
   readonly alTerminar: () => void
-}
-
-function LoteADescartar({ lote }: { readonly lote: Lote }) {
-  return (
-    <div className="flex flex-col gap-1 rounded-md bg-surface-subtle p-3">
-      <p className="text-body font-semibold wrap-break-word text-ink">{lote.insumo}</p>
-      <p className="text-label text-ink-secondary">
-        <span className="font-mono">{lote.codigo}</span> · Quedan{' '}
-        <span className="font-mono">{formatearCantidad(lote.cantidadActual, lote.unidad)}</span>
-      </p>
-    </div>
-  )
 }
 
 export function FormularioDescarte({ lote, alTerminar }: FormularioDescarteProps) {

@@ -1,5 +1,6 @@
-import { LoaderCircle, PackageOpen, PackagePlus } from 'lucide-react'
+import { History, LoaderCircle, PackageOpen, PackagePlus } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { usePermiso } from '@/modules/auth/index.ts'
 import { FormularioDescarte } from '@/modules/descartes/ui/registro/FormularioDescarte.tsx'
 import type { Lote } from '@/modules/inventario/domain/Lote.ts'
@@ -122,12 +123,21 @@ export function PaginaInventario() {
             Los insumos en bodega, primero los que vencen antes.
           </p>
         </div>
-        {puedeRegistrar && (
-          <Boton onClick={() => setRegistrando(true)} className="w-full md:w-auto">
-            <PackagePlus aria-hidden="true" className="size-5" />
-            Registrar lote
-          </Boton>
-        )}
+        <div className="flex flex-col gap-2 md:flex-row-reverse">
+          {puedeRegistrar && (
+            <Boton onClick={() => setRegistrando(true)} className="w-full md:w-auto">
+              <PackagePlus aria-hidden="true" className="size-5" />
+              Registrar lote
+            </Boton>
+          )}
+          <Link
+            to="/inventario/descartes"
+            className="inline-flex min-h-touch items-center justify-center gap-2 rounded-md border border-border-input bg-surface px-6 py-2 text-body-lg font-semibold text-ink transition duration-150 ease-press hover:bg-surface-hover active:translate-y-px active:scale-99"
+          >
+            <History aria-hidden="true" className="size-5" />
+            Ver descartes
+          </Link>
+        </div>
       </header>
 
       <div className="flex flex-col gap-3 xl:flex-row xl:items-end">

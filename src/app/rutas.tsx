@@ -104,6 +104,15 @@ const PAGINAS_DE_MODULO: Readonly<Record<string, RouteObject[]>> = {
       },
       hydrateFallbackElement: <PantallaCarga />,
     },
+    {
+      path: 'descartes',
+      lazy: async () => {
+        const { PaginaDescartes } =
+          await import('@/modules/descartes/ui/historial/PaginaDescartes.tsx')
+        return { Component: PaginaDescartes }
+      },
+      hydrateFallbackElement: <PantallaCarga />,
+    },
   ],
   '/reportes': [
     {
