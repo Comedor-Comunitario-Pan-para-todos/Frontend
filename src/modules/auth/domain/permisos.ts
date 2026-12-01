@@ -16,6 +16,8 @@ export type Permiso =
   | 'inventario.registrar'
   /** Dar de baja alimentos no aptos de un lote (RF-05). */
   | 'inventario.descartar'
+  /** Reportar que una nevera o un congelador falló (RF-10, CU-08). */
+  | 'inventario.reportarFrio'
   | 'aportes.ver'
   | 'reportes.ver'
   /** Ver el informe mensual de gestión para la Junta (RF-16). */
@@ -46,6 +48,7 @@ const MATRIZ: Record<Permiso, readonly Rol[]> = {
   'inventario.ver': ['COORDINADORA', 'VOLUNTARIO'],
   'inventario.registrar': ['COORDINADORA', 'VOLUNTARIO'],
   'inventario.descartar': ['COORDINADORA', 'VOLUNTARIO'],
+  'inventario.reportarFrio': ['COORDINADORA', 'VOLUNTARIO'],
   'aportes.ver': ['DONANTE'],
   'reportes.ver': ['COORDINADORA', 'PRESIDENTE_JAC', 'DONANTE'],
   'induccion.ver': ['COORDINADORA', 'VOLUNTARIO'],

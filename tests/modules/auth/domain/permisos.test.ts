@@ -64,6 +64,15 @@ describe('tienePermiso', () => {
   })
 
   it.each<[Rol, boolean]>([
+    ['VOLUNTARIO', true],
+    ['COORDINADORA', true],
+    ['PRESIDENTE_JAC', false],
+    ['DONANTE', false],
+  ])('%s puede reportar una falla de frío: %s', (rol, esperado) => {
+    expect(tienePermiso(usuarioConRol(rol), 'inventario.reportarFrio')).toBe(esperado)
+  })
+
+  it.each<[Rol, boolean]>([
     ['COORDINADORA', true],
     ['PRESIDENTE_JAC', true],
     ['VOLUNTARIO', false],

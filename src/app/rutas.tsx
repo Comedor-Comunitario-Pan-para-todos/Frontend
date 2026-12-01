@@ -113,6 +113,25 @@ const PAGINAS_DE_MODULO: Readonly<Record<string, RouteObject[]>> = {
       },
       hydrateFallbackElement: <PantallaCarga />,
     },
+    {
+      path: 'frio',
+      element: (
+        <ConPermiso permiso="inventario.reportarFrio" alternativa={<PaginaSinAcceso />}>
+          <Outlet />
+        </ConPermiso>
+      ),
+      children: [
+        {
+          index: true,
+          lazy: async () => {
+            const { PaginaCadenaFrio } =
+              await import('@/modules/cadenaFrio/ui/equipos/PaginaCadenaFrio.tsx')
+            return { Component: PaginaCadenaFrio }
+          },
+          hydrateFallbackElement: <PantallaCarga />,
+        },
+      ],
+    },
   ],
   '/reportes': [
     {

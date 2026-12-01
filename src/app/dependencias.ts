@@ -62,6 +62,15 @@ import {
   crearVerificarDuplicado,
   type VerificarDuplicado,
 } from '@/modules/beneficiarios/application/verificarDuplicado.ts'
+import {
+  crearConsultarEquipos,
+  type ConsultarEquipos,
+} from '@/modules/cadenaFrio/application/consultarEquipos.ts'
+import {
+  crearReportarIncidente,
+  type ReportarIncidente,
+} from '@/modules/cadenaFrio/application/reportarIncidente.ts'
+import { CadenaFrioHttpRepository } from '@/modules/cadenaFrio/infrastructure/http/CadenaFrioHttpRepository.ts'
 import { FotoNavegador } from '@/modules/beneficiarios/infrastructure/dispositivo/FotoNavegador.ts'
 import { AutorizacionTutorHttpRepository } from '@/modules/beneficiarios/infrastructure/http/AutorizacionTutorHttpRepository.ts'
 import { BeneficiarioHttpRepository } from '@/modules/beneficiarios/infrastructure/http/BeneficiarioHttpRepository.ts'
@@ -225,6 +234,8 @@ export interface Dependencias {
   readonly publicarConvocatoria: PublicarConvocatoria
   readonly confirmarTurno: ConfirmarTurno
   readonly cancelarTurno: CancelarTurno
+  readonly consultarEquipos: ConsultarEquipos
+  readonly reportarIncidente: ReportarIncidente
 }
 
 export function crearDependencias({ apiBaseUrl }: Pick<Entorno, 'apiBaseUrl'>): Dependencias {
@@ -254,6 +265,7 @@ export function crearDependencias({ apiBaseUrl }: Pick<Entorno, 'apiBaseUrl'>): 
   const descartes = new DescartesHttpRepository(http)
   const reporteGestion = new ReporteGestionHttpRepository(http)
   const convocatorias = new ConvocatoriasHttpRepository(http)
+  const cadenaFrio = new CadenaFrioHttpRepository(http)
   const hoy = () => fechaDeHoy()
 
   return {
@@ -319,5 +331,7 @@ export function crearDependencias({ apiBaseUrl }: Pick<Entorno, 'apiBaseUrl'>): 
     publicarConvocatoria: crearPublicarConvocatoria({ repositorio: convocatorias, hoy }),
     confirmarTurno: crearConfirmarTurno({ repositorio: convocatorias }),
     cancelarTurno: crearCancelarTurno({ repositorio: convocatorias }),
+    consultarEquipos: crearConsultarEquipos({ repositorio: cadenaFrio }),
+    reportarIncidente: crearReportarIncidente({ repositorio: cadenaFrio }),
   }
 }

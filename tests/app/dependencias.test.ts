@@ -2,6 +2,7 @@ import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { crearDependencias } from '@/app/dependencias.ts'
 import { reiniciarBeneficiariosMock } from '@/mocks/beneficiarios.ts'
+import { EQUIPOS_MOCK, reiniciarCadenaFrioMock } from '@/mocks/cadenaFrio.ts'
 import {
   CUPOS_QUE_FALLAN_UNA_VEZ,
   reiniciarConvocatoriasMock,
@@ -16,6 +17,7 @@ import {
   vaciarRetencionMock,
 } from '@/mocks/retencion.ts'
 import { BeneficiarioDuplicado } from '@/modules/beneficiarios/domain/BeneficiarioDuplicado.ts'
+import { EquipoNoDisponible } from '@/modules/cadenaFrio/domain/EquipoNoDisponible.ts'
 import { ConvocatoriaRepetida } from '@/modules/convocatorias/domain/ConvocatoriaRepetida.ts'
 import { respuestaA } from '@/modules/convocatorias/domain/respuestasDelTurno.ts'
 import { SinCupo } from '@/modules/convocatorias/domain/SinCupo.ts'
@@ -589,5 +591,71 @@ describe('crearDependencias', () => {
         PeriodoInvalido,
       )
     })
+  })
+
+  describe('cadena de frío', () => {
+    async function entrarComo(email: string) {
+      reiniciarCadenaFrioMock()
+      servidor.use(...handlers)
+      const dependencias = crearDependencias({ apiBaseUrl: '/api' })
+      await dependencias.iniciarSesion({ email, password: CLAVE_MOCK })
+      return dependencias
+    }
+
+    function reporteDe(idEquipo: string) {
+      return {
+        idEquipo,
+        temperatura: 12.5,
+        minutos: 90,
+        insumosAfectados: [' Leche entera', 'leche entera'],
+        accionCorrectiva: ' Se pasó todo al congelador. ',
+      }
+    }
+
+    it('el voluntario reporta una falla de un equipo activo', async () => {
+      const dependencias = await entrarComo('voluntario@comedor.test')
+      const [equipo] = await dependencias.consultarEquipos()
+
+      const incidente = await dependencias.reportarIncidente(reporteDe(equipo?.id ?? ''))
+
+      expect(equipo?.activo).toBe(true)
+      expect(incidente).toMatchObject({
+        idEquipo: equipo?.id,
+        temperatura: 12.5,
+        minutos: 90,
+        insumosAfectados: ['Leche entera'],
+        accionCorrectiva: 'Se pasó todo al congelador.',
+      })
+    })
+
+    it('un equipo inactivo lanza EquipoNoDisponible', async () => {
+      const dependencias = await entrarComo('voluntario@comedor.test')
+      const inactivo = (await dependencias.consultarEquipos()).find(({ activo }) => !activo)
+
+      await expect(
+        dependencias.reportarIncidente(reporteDe(inactivo?.id ?? '')),
+      ).rejects.toBeInstanceOf(EquipoNoDisponible)
+    })
+
+    it('la coordinadora también reporta', async () => {
+      const dependencias = await entrarComo('coordinadora@comedor.test')
+      const [equipo] = await dependencias.consultarEquipos()
+
+      await expect(
+        dependencias.reportarIncidente(reporteDe(equipo?.id ?? '')),
+      ).resolves.toMatchObject({ idEquipo: equipo?.id })
+    })
+
+    it.each(['presidente@comedor.test', 'donante@comedor.test'])(
+      '%s no ve los equipos ni reporta',
+      async (email) => {
+        const { consultarEquipos, reportarIncidente } = await entrarComo(email)
+
+        await expect(consultarEquipos()).rejects.toMatchObject({ estado: 403 })
+        await expect(reportarIncidente(reporteDe(EQUIPOS_MOCK[0]?.id ?? ''))).rejects.toMatchObject(
+          { estado: 403 },
+        )
+      },
+    )
   })
 })
