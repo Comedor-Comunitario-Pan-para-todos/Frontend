@@ -1,4 +1,4 @@
-import { UserCog, type LucideIcon } from 'lucide-react'
+import { CalendarCheck, UserCog, type LucideIcon } from 'lucide-react'
 import type { Permiso } from '@/modules/auth/domain/permisos.ts'
 
 export interface OpcionDeMenu {
@@ -10,6 +10,13 @@ export interface OpcionDeMenu {
 }
 
 export const OPCIONES_DE_MENU: readonly OpcionDeMenu[] = [
+  {
+    ruta: '/convocatorias',
+    nombre: 'Convocatorias',
+    descripcion: 'Publicar turnos y ver quién confirmó',
+    permiso: 'convocatorias.publicar',
+    Icono: CalendarCheck,
+  },
   {
     ruta: '/cuentas',
     nombre: 'Gestión de usuarios',

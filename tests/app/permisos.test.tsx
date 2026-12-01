@@ -22,7 +22,15 @@ describe('permisos por rol', () => {
     [
       'Coordinadora',
       COORDINADORA,
-      ['Inicio', 'Turnos', 'Beneficiarios', 'Inventario', 'Reportes', 'Gestión de usuarios'],
+      [
+        'Inicio',
+        'Turnos',
+        'Beneficiarios',
+        'Inventario',
+        'Reportes',
+        'Convocatorias',
+        'Gestión de usuarios',
+      ],
     ],
     ['Presidente', PRESIDENTE, ['Inicio', 'Reportes']],
     ['Voluntario', VOLUNTARIO, ['Inicio', 'Turnos', 'Beneficiarios', 'Inventario']],
