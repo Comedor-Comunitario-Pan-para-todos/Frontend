@@ -2,6 +2,7 @@ import { Ban, CircleCheck, Pencil, UserCheck, UserX } from 'lucide-react'
 import { NOMBRE_DE_ROL } from '@/modules/auth/domain/nombreDeRol.ts'
 import type { Cuenta } from '@/modules/cuentas/domain/Cuenta.ts'
 import { formatearFechaYHora } from '@/shared/ui/formatearFechaYHora.ts'
+import { iniciales } from '@/shared/ui/iniciales.ts'
 import { MenuAcciones, type OpcionMenu } from '@/shared/ui/MenuAcciones.tsx'
 
 interface FilaCuentaProps {
@@ -11,15 +12,6 @@ interface FilaCuentaProps {
   readonly alEditar: () => void
   readonly alDesactivar: () => void
   readonly alReactivar: () => void
-}
-
-function iniciales(nombre: string): string {
-  return nombre
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((palabra) => palabra.charAt(0).toUpperCase())
-    .join('')
 }
 
 function EstadoCuenta({ activa }: { readonly activa: boolean }) {
