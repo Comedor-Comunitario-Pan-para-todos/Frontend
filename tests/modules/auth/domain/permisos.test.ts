@@ -127,6 +127,17 @@ describe('tienePermiso', () => {
     expect(tienePermiso(usuarioConRol(rol), 'cuentas.gestionar')).toBe(esperado)
   })
 
+  it.each<[Rol, boolean, boolean]>([
+    ['COORDINADORA', true, false],
+    ['VOLUNTARIO', false, true],
+    ['PRESIDENTE_JAC', false, false],
+    ['DONANTE', false, false],
+  ])('%s publica convocatorias: %s; responde a ellas: %s', (rol, publica, responde) => {
+    expect(tienePermiso(usuarioConRol(rol), 'convocatorias.ver')).toBe(publica || responde)
+    expect(tienePermiso(usuarioConRol(rol), 'convocatorias.publicar')).toBe(publica)
+    expect(tienePermiso(usuarioConRol(rol), 'convocatorias.responder')).toBe(responde)
+  })
+
   it('sin usuario no concede ningún permiso', () => {
     expect(tienePermiso(null, 'inicio.ver')).toBe(false)
   })

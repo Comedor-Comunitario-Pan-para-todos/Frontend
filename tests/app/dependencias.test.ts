@@ -2,6 +2,11 @@ import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { crearDependencias } from '@/app/dependencias.ts'
 import { reiniciarBeneficiariosMock } from '@/mocks/beneficiarios.ts'
+import {
+  CUPOS_QUE_FALLAN_UNA_VEZ,
+  reiniciarConvocatoriasMock,
+  vaciarConvocatoriasMock,
+} from '@/mocks/convocatorias.ts'
 import { CLAVE_MOCK, handlers } from '@/mocks/handlers.ts'
 import { reiniciarDescartesMock } from '@/mocks/descartes.ts'
 import { reiniciarInventarioMock } from '@/mocks/inventario.ts'
@@ -11,6 +16,9 @@ import {
   vaciarRetencionMock,
 } from '@/mocks/retencion.ts'
 import { BeneficiarioDuplicado } from '@/modules/beneficiarios/domain/BeneficiarioDuplicado.ts'
+import { ConvocatoriaRepetida } from '@/modules/convocatorias/domain/ConvocatoriaRepetida.ts'
+import { respuestaA } from '@/modules/convocatorias/domain/respuestasDelTurno.ts'
+import { SinCupo } from '@/modules/convocatorias/domain/SinCupo.ts'
 import { ExistenciaInsuficiente } from '@/modules/descartes/domain/ExistenciaInsuficiente.ts'
 import { FILTRO_INICIAL as SIN_FILTRO_DE_DESCARTES } from '@/modules/descartes/domain/filtroDescartes.ts'
 import { CodigoDeLoteEnUso } from '@/modules/inventario/domain/CodigoDeLoteEnUso.ts'
@@ -240,6 +248,104 @@ describe('crearDependencias', () => {
         await expect(definirPlazos(plazos)).rejects.toMatchObject({ estado: 403 })
       },
     )
+  })
+
+  describe('convocatorias', () => {
+    async function entrarComo(email: string) {
+      servidor.use(...handlers)
+      const dependencias = crearDependencias({ apiBaseUrl: '/api' })
+      await dependencias.iniciarSesion({ email, password: CLAVE_MOCK })
+      return dependencias
+    }
+
+    const DATOS = {
+      fecha: '2099-01-10',
+      franja: 'MANANA_PREPARACION',
+      horaInicio: '08:00',
+      horaFin: '11:00',
+      cupos: 2,
+    } as const
+
+    beforeEach(() => {
+      reiniciarConvocatoriasMock()
+    })
+
+    it('lo que publica la Coordinadora lo ve y lo confirma el voluntario', async () => {
+      const coordinadora = await entrarComo(CREDENCIALES.email)
+      const { id } = await coordinadora.publicarConvocatoria(DATOS)
+      await expect(coordinadora.publicarConvocatoria(DATOS)).rejects.toBeInstanceOf(
+        ConvocatoriaRepetida,
+      )
+
+      const voluntario = await entrarComo('voluntario@comedor.test')
+      await voluntario.confirmarTurno(id)
+
+      const { convocatorias, misRespuestas } =
+        await voluntario.consultarConvocatoriasDelVoluntario()
+      expect(convocatorias.at(-1)).toMatchObject({ ...DATOS, id, cuposConfirmados: 1 })
+      expect(respuestaA(misRespuestas, id)).toMatchObject({ estado: 'POSTULADO' })
+    })
+
+    it('al cancelar se libera el cupo y la Coordinadora ve el motivo', async () => {
+      const voluntario = await entrarComo('voluntario@comedor.test')
+      const { misRespuestas } = await voluntario.consultarConvocatoriasDelVoluntario()
+      const [mia] = misRespuestas
+      await voluntario.cancelarTurno(mia?.id ?? '', 'Me cambiaron el turno.')
+
+      const coordinadora = await entrarComo(CREDENCIALES.email)
+      const detalle = await coordinadora.consultarDetalleDeConvocatoria(mia?.idConvocatoria ?? '')
+
+      expect(detalle.convocatoria.cuposConfirmados).toBe(1)
+      expect(detalle.canceladas).toMatchObject([
+        { voluntario: { id: 'mock-3' }, motivoCancelacion: 'Me cambiaron el turno.' },
+      ])
+    })
+
+    it('quien canceló puede volver a confirmar', async () => {
+      const voluntario = await entrarComo('voluntario@comedor.test')
+      const { misRespuestas } = await voluntario.consultarConvocatoriasDelVoluntario()
+      const [mia] = misRespuestas
+      await voluntario.cancelarTurno(mia?.id ?? '', 'Me cambiaron el turno.')
+
+      await voluntario.confirmarTurno(mia?.idConvocatoria ?? '')
+
+      const despues = await voluntario.consultarConvocatoriasDelVoluntario()
+      expect(despues.misRespuestas).toMatchObject([
+        { id: mia?.id, estado: 'POSTULADO', motivoCancelacion: null },
+      ])
+    })
+
+    it('si otra persona toma el último cupo, avisa que ya no hay', async () => {
+      const voluntario = await entrarComo('voluntario@comedor.test')
+      const { convocatorias } = await voluntario.consultarConvocatoriasDelVoluntario()
+      const disputada = convocatorias.at(-1)
+
+      await expect(voluntario.confirmarTurno(disputada?.id ?? '')).rejects.toBeInstanceOf(SinCupo)
+
+      const despues = await voluntario.consultarConvocatoriasDelVoluntario()
+      expect(despues.convocatorias.at(-1)).toMatchObject({ id: disputada?.id, estado: 'COMPLETA' })
+    })
+
+    it('un fallo del servidor no publica y se puede reintentar', async () => {
+      const { publicarConvocatoria } = await entrarComo(CREDENCIALES.email)
+      const datos = { ...DATOS, cupos: CUPOS_QUE_FALLAN_UNA_VEZ }
+
+      await expect(publicarConvocatoria(datos)).rejects.toMatchObject({ estado: 500 })
+      await expect(publicarConvocatoria(datos)).resolves.toMatchObject(datos)
+    })
+
+    it('sin convocatorias la lista llega vacía', async () => {
+      const { consultarConvocatorias } = await entrarComo(CREDENCIALES.email)
+      vaciarConvocatoriasMock()
+
+      await expect(consultarConvocatorias()).resolves.toEqual([])
+    })
+
+    it('el voluntario no puede publicar', async () => {
+      const { publicarConvocatoria } = await entrarComo('voluntario@comedor.test')
+
+      await expect(publicarConvocatoria(DATOS)).rejects.toMatchObject({ estado: 403 })
+    })
   })
 
   describe('inventario', () => {
