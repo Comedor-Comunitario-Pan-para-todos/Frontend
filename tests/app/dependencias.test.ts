@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { crearDependencias } from '@/app/dependencias.ts'
 import { reiniciarBeneficiariosMock } from '@/mocks/beneficiarios.ts'
 import { CLAVE_MOCK, handlers } from '@/mocks/handlers.ts'
+import { reiniciarDescartesMock } from '@/mocks/descartes.ts'
 import { reiniciarInventarioMock } from '@/mocks/inventario.ts'
 import {
   DIAS_BASICOS_QUE_FALLAN_UNA_VEZ,
@@ -10,6 +11,8 @@ import {
   vaciarRetencionMock,
 } from '@/mocks/retencion.ts'
 import { BeneficiarioDuplicado } from '@/modules/beneficiarios/domain/BeneficiarioDuplicado.ts'
+import { ExistenciaInsuficiente } from '@/modules/descartes/domain/ExistenciaInsuficiente.ts'
+import { FILTRO_INICIAL as SIN_FILTRO_DE_DESCARTES } from '@/modules/descartes/domain/filtroDescartes.ts'
 import { CodigoDeLoteEnUso } from '@/modules/inventario/domain/CodigoDeLoteEnUso.ts'
 import { FILTRO_INICIAL } from '@/modules/inventario/domain/filtroInventario.ts'
 import { diasParaVencer, DIAS_DE_ALERTA } from '@/modules/inventario/domain/vencimiento.ts'
@@ -315,6 +318,92 @@ describe('crearDependencias', () => {
       const { consultarInventario } = await entrarComo('donante@comedor.test')
 
       await expect(consultarInventario()).rejects.toMatchObject({ estado: 403 })
+    })
+  })
+
+  describe('descartes', () => {
+    async function entrarComo(email: string) {
+      reiniciarInventarioMock()
+      reiniciarDescartesMock()
+      servidor.use(...handlers)
+      const dependencias = crearDependencias({ apiBaseUrl: '/api' })
+      await dependencias.iniciarSesion({ email, password: CLAVE_MOCK })
+      return dependencias
+    }
+
+    async function loteDe(
+      { consultarInventario }: Awaited<ReturnType<typeof entrarComo>>,
+      insumo: string,
+    ) {
+      const { lotes } = await consultarInventario({ ...FILTRO_INICIAL, busqueda: insumo })
+      const [lote] = lotes
+      if (!lote) throw new Error(`No hay lote de ${insumo}`)
+      return lote
+    }
+
+    it('el voluntario descarta parte de un lote y la existencia baja', async () => {
+      const dependencias = await entrarComo('voluntario@comedor.test')
+      const [coordinadora] = await dependencias.consultarAutorizadores()
+      const lote = await loteDe(dependencias, 'Pollo')
+
+      const descarte = await dependencias.registrarDescarte(
+        {
+          idLote: lote.id,
+          cantidad: 4.25,
+          motivo: 'FALLO_CADENA_FRIO',
+          evaluadoPor: '  Don Jairo ',
+          idAutorizador: coordinadora?.id ?? '',
+        },
+        lote.cantidadActual,
+      )
+
+      expect(descarte).toMatchObject({
+        lote: { id: lote.id, unidad: 'KG' },
+        cantidad: 4.25,
+        evaluadoPor: 'Don Jairo',
+        autorizadoPor: coordinadora,
+        registradoPor: 'Voluntario de Prueba',
+      })
+      expect((await loteDe(dependencias, 'Pollo')).cantidadActual).toBe(lote.cantidadActual - 4.25)
+      const { descartes } = await dependencias.consultarDescartes()
+      expect(descartes[0]).toEqual(descarte)
+    })
+
+    it('si otra persona ya descontó del lote, lanza ExistenciaInsuficiente', async () => {
+      const dependencias = await entrarComo('coordinadora@comedor.test')
+      const [coordinadora] = await dependencias.consultarAutorizadores()
+      const lote = await loteDe(dependencias, 'Queso')
+
+      const intento = dependencias.registrarDescarte(
+        {
+          idLote: lote.id,
+          cantidad: lote.cantidadActual + 1,
+          motivo: 'DESCOMPOSICION_FISICA',
+          evaluadoPor: null,
+          idAutorizador: coordinadora?.id ?? '',
+        },
+        lote.cantidadActual + 1,
+      )
+
+      await expect(intento).rejects.toBeInstanceOf(ExistenciaInsuficiente)
+    })
+
+    it('filtra el historial por motivo', async () => {
+      const { consultarDescartes } = await entrarComo('coordinadora@comedor.test')
+
+      const { descartes } = await consultarDescartes({
+        ...SIN_FILTRO_DE_DESCARTES,
+        motivo: 'ROTURA_EMPAQUE',
+      })
+
+      expect(descartes.length).toBeGreaterThan(0)
+      expect(descartes.every((descarte) => descarte.motivo === 'ROTURA_EMPAQUE')).toBe(true)
+    })
+
+    it('el donante no ve los descartes', async () => {
+      const { consultarDescartes } = await entrarComo('donante@comedor.test')
+
+      await expect(consultarDescartes()).rejects.toMatchObject({ estado: 403 })
     })
   })
 })

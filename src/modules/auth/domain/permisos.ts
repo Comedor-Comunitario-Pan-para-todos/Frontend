@@ -14,6 +14,8 @@ export type Permiso =
   | 'inventario.ver'
   /** Registrar los lotes que llegan a bodega (RF-08). */
   | 'inventario.registrar'
+  /** Dar de baja alimentos no aptos de un lote (RF-05). */
+  | 'inventario.descartar'
   | 'aportes.ver'
   | 'reportes.ver'
   /** Leer la guía de inducción y marcar los temas leídos (RF-15). */
@@ -35,6 +37,7 @@ const MATRIZ: Record<Permiso, readonly Rol[]> = {
   'beneficiarios.gestionarTutor': ['COORDINADORA'],
   'inventario.ver': ['COORDINADORA', 'VOLUNTARIO'],
   'inventario.registrar': ['COORDINADORA', 'VOLUNTARIO'],
+  'inventario.descartar': ['COORDINADORA', 'VOLUNTARIO'],
   'aportes.ver': ['DONANTE'],
   'reportes.ver': ['COORDINADORA', 'PRESIDENTE_JAC', 'DONANTE'],
   'induccion.ver': ['COORDINADORA', 'VOLUNTARIO'],
