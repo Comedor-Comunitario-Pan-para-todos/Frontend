@@ -4,10 +4,16 @@ import type { Autorizador } from '@/shared/domain/Autorizador.ts'
 import { Alerta } from '@/shared/ui/Alerta.tsx'
 import { Boton } from '@/shared/ui/Boton.tsx'
 import { CampoSeleccion } from '@/shared/ui/CampoSeleccion.tsx'
-import type { useAutorizadores } from './useAutorizadores.ts'
+
+interface ConsultaDeAutorizadores {
+  readonly data: readonly Autorizador[] | undefined
+  readonly isPending: boolean
+  readonly isFetching: boolean
+  refetch(): unknown
+}
 
 interface CampoAutorizadorProps extends Omit<ComponentProps<'select'>, 'children' | 'value'> {
-  readonly consulta: ReturnType<typeof useAutorizadores>
+  readonly consulta: ConsultaDeAutorizadores
   readonly value: string
   /** La Coordinadora que está registrando, si es una. */
   readonly idPropio: string | null
@@ -57,7 +63,7 @@ export function CampoAutorizador({
   if (autorizadores.length === 0) {
     return (
       <Alerta tipo="aviso" titulo="No hay Coordinadoras activas">
-        La excepción necesita la autorización de una Coordinadora con cuenta activa.
+        Se necesita la autorización de una Coordinadora con cuenta activa.
       </Alerta>
     )
   }
