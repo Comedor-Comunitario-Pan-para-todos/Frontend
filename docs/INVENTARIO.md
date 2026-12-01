@@ -18,6 +18,7 @@ lote muestra cuánto le falta para vencer.
 * **Fuera de alcance:** descontar lo que se consume (`PATCH /inventario/lotes/:id/consumo`)
   es de RF-17, y cambiar los umbrales del indicador es de RF-09.
 * **Descartar** alimentos de un lote y ver el historial es de RF-05: ver `DESCARTES.md`.
+* **Reportar una falla** de nevera o congelador es de RF-10: ver `CADENA_FRIO.md`.
 * La issue nombraba `/insumos`; el frontend sigue el contrato de Backend#99, `/inventario/lotes`.
 
 ---
