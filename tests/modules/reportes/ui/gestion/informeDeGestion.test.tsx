@@ -1,7 +1,7 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { handlers } from '@/mocks/handlers.ts'
 import { periodoAnterior, periodoDe } from '@/modules/reportes/domain/periodoDeGestion.ts'
 import { nombreDelPeriodo } from '@/modules/reportes/ui/gestion/nombreDelPeriodo.ts'
@@ -67,6 +67,10 @@ describe('informe de gestión', () => {
   beforeEach(() => {
     localStorage.clear()
     servidor.use(...handlers)
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
   })
 
   it('muestra las cifras del mes actual con el aviso de privacidad', async () => {
@@ -223,6 +227,39 @@ describe('informe de gestión', () => {
     expect(within(grafico).getByText('Este mes no hubo días de atención.')).toBeInTheDocument()
   })
 
+  it('antes de imprimir recuerda que el informe es confidencial', async () => {
+    const imprimir = vi.spyOn(window, 'print').mockImplementation(() => {})
+    responderPorMes()
+    await abrirInforme()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Imprimir informe' }))
+
+    const hoja = screen.getByRole('dialog', { name: 'Antes de imprimir' })
+    expect(hoja).toHaveTextContent(
+      `El informe de ${nombreDelPeriodo(MES_ACTUAL)} es de uso confidencial de la Junta de Acción Comunal.`,
+    )
+    expect(hoja).toHaveTextContent('(Ley 1581)')
+    expect(imprimir).not.toHaveBeenCalled()
+
+    await userEvent.click(within(hoja).getByRole('button', { name: 'Imprimir' }))
+
+    await waitFor(() => expect(imprimir).toHaveBeenCalledOnce())
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('cancelar la impresión no imprime', async () => {
+    const imprimir = vi.spyOn(window, 'print').mockImplementation(() => {})
+    responderPorMes()
+    await abrirInforme()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Imprimir informe' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await new Promise((listo) => requestAnimationFrame(listo))
+    expect(imprimir).not.toHaveBeenCalled()
+  })
+
   it('si falla la consulta permite reintentar', async () => {
     responderPorMes()
     servidor.use(
@@ -236,6 +273,7 @@ describe('informe de gestión', () => {
     renderizarApp('/reportes/gestion')
 
     expect(await screen.findByText('No se pudo cargar el informe')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Imprimir informe' })).not.toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
 

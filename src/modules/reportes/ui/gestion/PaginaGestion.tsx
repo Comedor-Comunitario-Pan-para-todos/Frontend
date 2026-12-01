@@ -7,6 +7,7 @@ import { Boton } from '@/shared/ui/Boton.tsx'
 import { mensajeDeError } from '@/shared/ui/mensajeDeError.ts'
 import { CifrasDelMes } from './CifrasDelMes.tsx'
 import { DescartesDelMes } from './DescartesDelMes.tsx'
+import { ImprimirInforme } from './ImprimirInforme.tsx'
 import { GraficoAsistencia } from './GraficoAsistencia.tsx'
 import { nombreDelPeriodo } from './nombreDelPeriodo.ts'
 import { SelectorPeriodo } from './SelectorPeriodo.tsx'
@@ -29,7 +30,7 @@ export function PaginaGestion() {
     <div className="mx-auto flex w-full max-w-wide flex-col gap-6">
       <Link
         to="/reportes"
-        className="-ml-2 inline-flex min-h-touch items-center gap-2 self-start rounded-md px-2 text-body font-medium text-ink transition duration-150 ease-press hover:bg-surface-hover"
+        className="-ml-2 inline-flex min-h-touch items-center gap-2 self-start rounded-md px-2 text-body font-medium text-ink transition duration-150 ease-press hover:bg-surface-hover print:hidden"
       >
         <ArrowLeft aria-hidden="true" className="size-5 text-primary" />
         Volver a reportes
@@ -42,7 +43,12 @@ export function PaginaGestion() {
         </p>
       </header>
 
-      <SelectorPeriodo periodo={consulta.periodo} alCambiar={consulta.cambiarPeriodo} />
+      <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between print:hidden">
+        <div className="md:w-full md:max-w-narrow">
+          <SelectorPeriodo periodo={consulta.periodo} alCambiar={consulta.cambiarPeriodo} />
+        </div>
+        {estado === 'listo' && <ImprimirInforme mes={mes} />}
+      </div>
 
       <Alerta tipo="privacidad" titulo="Solo cifras del comedor (Ley 1581)">
         Este informe no muestra nombres, documentos ni fotos de las personas atendidas.
@@ -87,6 +93,11 @@ export function PaginaGestion() {
           </div>
         )}
       </section>
+
+      <p className="hidden text-label text-ink-secondary print:block">
+        Documento de uso confidencial de la Junta de Acción Comunal. No contiene datos personales
+        (Ley 1581).
+      </p>
     </div>
   )
 }

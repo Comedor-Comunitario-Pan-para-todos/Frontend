@@ -24,7 +24,7 @@ export function BarrasDeAsistencia({ dias, senalada, alSenalar }: BarrasDeAsiste
   const anchoPorDia = 100 / dias.length
 
   return (
-    <div aria-hidden="true" className="flex overflow-x-auto">
+    <div aria-hidden="true" className="flex overflow-x-auto print:overflow-visible">
       <svg width={ANCHO_DEL_EJE} height={ALTO} className="sticky left-0 shrink-0 bg-surface">
         {marcas.map((marca) => (
           <text
@@ -43,7 +43,7 @@ export function BarrasDeAsistencia({ dias, senalada, alSenalar }: BarrasDeAsiste
       <svg
         width={dias.length * ANCHO_POR_DIA}
         height={ALTO}
-        className="shrink-0 grow"
+        className="shrink-0 grow print:min-w-0 print:flex-1"
         onPointerLeave={() => alSenalar(null)}
       >
         {marcas.map((marca) => (

@@ -22,7 +22,6 @@ export function SelectorPeriodo({ periodo, alCambiar }: SelectorPeriodoProps) {
       opciones={opciones}
       value={periodo}
       onChange={(evento) => alCambiar(evento.target.value)}
-      className="md:max-w-narrow"
     />
   )
 }
