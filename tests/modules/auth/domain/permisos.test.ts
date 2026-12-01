@@ -63,6 +63,15 @@ describe('tienePermiso', () => {
     expect(tienePermiso(usuarioConRol(rol), 'inventario.descartar')).toBe(esperado)
   })
 
+  it.each<[Rol, boolean]>([
+    ['COORDINADORA', true],
+    ['PRESIDENTE_JAC', true],
+    ['VOLUNTARIO', false],
+    ['DONANTE', false],
+  ])('%s puede ver el informe de gestión: %s', (rol, esperado) => {
+    expect(tienePermiso(usuarioConRol(rol), 'reportes.verGestion')).toBe(esperado)
+  })
+
   it.each<[Rol, Permiso, boolean]>([
     ['COORDINADORA', 'beneficiarios.registrar', true],
     ['COORDINADORA', 'beneficiarios.verDatosSensibles', true],

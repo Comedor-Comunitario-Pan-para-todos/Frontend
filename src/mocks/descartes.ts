@@ -97,6 +97,16 @@ function sembrar(): void {
   }
 }
 
+export function descartesMockDelMes(periodo: string) {
+  sembrar()
+  return descartes
+    .filter(({ fechaHora }) => fechaDeHoy(new Date(fechaHora)).startsWith(periodo))
+    .flatMap(({ loteId, cantidad }) => {
+      const lote = loteMock(loteId)
+      return lote ? [{ unidadMedida: lote.unidadMedida, cantidad }] : []
+    })
+}
+
 function enRespuesta({ loteId, ...descarte }: DescarteMock) {
   const lote = loteMock(loteId)
   return {

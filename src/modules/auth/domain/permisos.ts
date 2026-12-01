@@ -18,6 +18,8 @@ export type Permiso =
   | 'inventario.descartar'
   | 'aportes.ver'
   | 'reportes.ver'
+  /** Ver el informe mensual de gestión para la Junta (RF-16). */
+  | 'reportes.verGestion'
   /** Leer la guía de inducción y marcar los temas leídos (RF-15). */
   | 'induccion.ver'
   /** Descargar el padrón de beneficiarios para la Alcaldía: lo entrega el Presidente de la JAC (RF-18, HU-22). */
@@ -42,6 +44,7 @@ const MATRIZ: Record<Permiso, readonly Rol[]> = {
   'reportes.ver': ['COORDINADORA', 'PRESIDENTE_JAC', 'DONANTE'],
   'induccion.ver': ['COORDINADORA', 'VOLUNTARIO'],
   'reportes.exportarPadron': ['PRESIDENTE_JAC'],
+  'reportes.verGestion': ['COORDINADORA', 'PRESIDENTE_JAC'],
   'retencion.gestionar': ['COORDINADORA'],
   'cuentas.gestionar': ['COORDINADORA'],
 }

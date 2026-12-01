@@ -124,6 +124,25 @@ const PAGINAS_DE_MODULO: Readonly<Record<string, RouteObject[]>> = {
       hydrateFallbackElement: <PantallaCarga />,
     },
     {
+      path: 'gestion',
+      element: (
+        <ConPermiso permiso="reportes.verGestion" alternativa={<PaginaSinAcceso />}>
+          <Outlet />
+        </ConPermiso>
+      ),
+      children: [
+        {
+          index: true,
+          lazy: async () => {
+            const { PaginaGestion } =
+              await import('@/modules/reportes/ui/gestion/PaginaGestion.tsx')
+            return { Component: PaginaGestion }
+          },
+          hydrateFallbackElement: <PantallaCarga />,
+        },
+      ],
+    },
+    {
       path: 'retencion',
       element: (
         <ConPermiso permiso="retencion.gestionar" alternativa={<PaginaSinAcceso />}>

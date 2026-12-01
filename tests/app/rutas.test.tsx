@@ -25,6 +25,7 @@ describe('rutas', () => {
     ['/inventario', 'Inventario'],
     ['/inventario/descartes', 'Descartes'],
     ['/reportes', 'Reportes'],
+    ['/reportes/gestion', 'Informe de gestión'],
   ])('%s muestra su módulo', async (ruta, nombre) => {
     renderizarEn(ruta)
 
