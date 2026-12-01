@@ -1,4 +1,4 @@
-import { History, LoaderCircle, PackageOpen, PackagePlus } from 'lucide-react'
+import { History, LoaderCircle, PackageOpen, PackagePlus, ThermometerSnowflake } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { usePermiso } from '@/modules/auth/index.ts'
@@ -113,17 +113,18 @@ export function PaginaInventario() {
   const puedeDescartar = usePermiso('inventario.descartar')
   const [descartando, setDescartando] = useState<Lote | null>(null)
   const cerrarDescarte = () => setDescartando(null)
+  const puedeReportarFrio = usePermiso('inventario.reportarFrio')
 
   return (
     <div className="mx-auto flex w-full max-w-wide flex-col gap-6">
-      <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <header className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
         <div className="flex flex-col gap-2">
           <h1 className="text-heading font-semibold text-ink">Inventario</h1>
           <p className="text-body text-ink-secondary">
             Los insumos en bodega, primero los que vencen antes.
           </p>
         </div>
-        <div className="flex flex-col gap-2 md:flex-row-reverse">
+        <div className="flex flex-col gap-2 md:flex-row-reverse md:justify-end md:whitespace-nowrap">
           {puedeRegistrar && (
             <Boton onClick={() => setRegistrando(true)} className="w-full md:w-auto">
               <PackagePlus aria-hidden="true" className="size-5" />
@@ -137,6 +138,15 @@ export function PaginaInventario() {
             <History aria-hidden="true" className="size-5" />
             Ver descartes
           </Link>
+          {puedeReportarFrio && (
+            <Link
+              to="/inventario/frio"
+              className="inline-flex min-h-touch items-center justify-center gap-2 rounded-md border border-border-input bg-surface px-6 py-2 text-body-lg font-semibold text-ink transition duration-150 ease-press hover:bg-surface-hover active:translate-y-px active:scale-99"
+            >
+              <ThermometerSnowflake aria-hidden="true" className="size-5" />
+              Reportar falla de frío
+            </Link>
+          )}
         </div>
       </header>
 

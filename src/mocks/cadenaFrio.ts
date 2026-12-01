@@ -12,7 +12,7 @@ import { camposDesconocidos, errorNest, solicitudInvalida } from './respuestasNe
 type Identificar = (autorizacion: string | null) => (AutorMock & { readonly rol: Rol }) | undefined
 
 const PUEDEN_VER: readonly Rol[] = ['COORDINADORA', 'VOLUNTARIO']
-const PUEDEN_REPORTAR: readonly Rol[] = ['VOLUNTARIO']
+const PUEDEN_REPORTAR: readonly Rol[] = ['COORDINADORA', 'VOLUNTARIO']
 const CAMPOS = [
   'equipoId',
   'temperaturaObservada',

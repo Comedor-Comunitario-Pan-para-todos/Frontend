@@ -2,7 +2,7 @@ import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { crearDependencias } from '@/app/dependencias.ts'
 import { reiniciarBeneficiariosMock } from '@/mocks/beneficiarios.ts'
-import { reiniciarCadenaFrioMock } from '@/mocks/cadenaFrio.ts'
+import { EQUIPOS_MOCK, reiniciarCadenaFrioMock } from '@/mocks/cadenaFrio.ts'
 import {
   CUPOS_QUE_FALLAN_UNA_VEZ,
   reiniciarConvocatoriasMock,
@@ -637,19 +637,25 @@ describe('crearDependencias', () => {
       ).rejects.toBeInstanceOf(EquipoNoDisponible)
     })
 
-    it('la coordinadora ve los equipos pero no puede reportar', async () => {
+    it('la coordinadora también reporta', async () => {
       const dependencias = await entrarComo('coordinadora@comedor.test')
       const [equipo] = await dependencias.consultarEquipos()
 
       await expect(
         dependencias.reportarIncidente(reporteDe(equipo?.id ?? '')),
-      ).rejects.toMatchObject({ estado: 403 })
+      ).resolves.toMatchObject({ idEquipo: equipo?.id })
     })
 
-    it('el donante no ve los equipos', async () => {
-      const { consultarEquipos } = await entrarComo('donante@comedor.test')
+    it.each(['presidente@comedor.test', 'donante@comedor.test'])(
+      '%s no ve los equipos ni reporta',
+      async (email) => {
+        const { consultarEquipos, reportarIncidente } = await entrarComo(email)
 
-      await expect(consultarEquipos()).rejects.toMatchObject({ estado: 403 })
-    })
+        await expect(consultarEquipos()).rejects.toMatchObject({ estado: 403 })
+        await expect(reportarIncidente(reporteDe(EQUIPOS_MOCK[0]?.id ?? ''))).rejects.toMatchObject(
+          { estado: 403 },
+        )
+      },
+    )
   })
 })
