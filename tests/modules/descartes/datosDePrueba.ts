@@ -21,6 +21,6 @@ export const DESCARTE_POLLO: Descarte = {
   motivo: 'FALLO_CADENA_FRIO',
   evaluadoPor: 'Don Jairo, cocinero',
   autorizadoPor: LUCIA,
-  registradoPor: 'Lucía Rivera',
+  registradoPor: 'Marta Gómez',
   registradoEn: '2026-11-30T15:10:00.000Z',
 }
