@@ -16,6 +16,9 @@ import { FILTRO_INICIAL as SIN_FILTRO_DE_DESCARTES } from '@/modules/descartes/d
 import { CodigoDeLoteEnUso } from '@/modules/inventario/domain/CodigoDeLoteEnUso.ts'
 import { FILTRO_INICIAL } from '@/modules/inventario/domain/filtroInventario.ts'
 import { diasParaVencer, DIAS_DE_ALERTA } from '@/modules/inventario/domain/vencimiento.ts'
+import { periodoDe, periodoSiguiente } from '@/modules/reportes/domain/periodoDeGestion.ts'
+import { PeriodoInvalido } from '@/modules/reportes/domain/PeriodoInvalido.ts'
+import type { ReporteGestion } from '@/modules/reportes/domain/ReporteGestion.ts'
 import { fechaDeHoy } from '@/shared/domain/fechaDeHoy.ts'
 import { servidor } from '../mocks/servidor.ts'
 
@@ -404,6 +407,81 @@ describe('crearDependencias', () => {
       const { consultarDescartes } = await entrarComo('donante@comedor.test')
 
       await expect(consultarDescartes()).rejects.toMatchObject({ estado: 403 })
+    })
+  })
+
+  describe('reporte de gestión', () => {
+    const MES_ACTUAL = periodoDe(fechaDeHoy())
+
+    async function entrarComo(email: string) {
+      reiniciarInventarioMock()
+      reiniciarDescartesMock()
+      servidor.use(...handlers)
+      const dependencias = crearDependencias({ apiBaseUrl: '/api' })
+      await dependencias.iniciarSesion({ email, password: CLAVE_MOCK })
+      return dependencias
+    }
+
+    function kilosDescartados(reporte: ReporteGestion) {
+      return reporte.descartesPorUnidad.find(({ unidad }) => unidad === 'KG')?.cantidad ?? 0
+    }
+
+    it.each(['coordinadora@comedor.test', 'presidente@comedor.test'])(
+      '%s consulta el mes y las cifras cuadran con los días',
+      async (email) => {
+        const { consultarReporteGestion } = await entrarComo(email)
+
+        const reporte = await consultarReporteGestion(MES_ACTUAL)
+
+        expect(reporte.periodo).toBe(MES_ACTUAL)
+        expect(reporte.asistenciaDiaria.length).toBeGreaterThan(0)
+        expect(reporte.turnosEmitidos).toBe(
+          reporte.asistenciaDiaria.reduce((total, dia) => total + dia.turnosEmitidos, 0),
+        )
+        expect(reporte.diasAtencion).toBe(
+          reporte.asistenciaDiaria.filter((dia) => dia.turnosAtendidos > 0).length,
+        )
+      },
+    )
+
+    it('un descarte nuevo aparece en el reporte del mes', async () => {
+      const dependencias = await entrarComo('coordinadora@comedor.test')
+      const antes = await dependencias.consultarReporteGestion(MES_ACTUAL)
+      const { lotes } = await dependencias.consultarInventario({
+        ...FILTRO_INICIAL,
+        busqueda: 'Pollo',
+      })
+      const [pollo] = lotes
+      const [coordinadora] = await dependencias.consultarAutorizadores()
+      await dependencias.registrarDescarte(
+        {
+          idLote: pollo?.id ?? '',
+          cantidad: 2,
+          motivo: 'VENCIMIENTO_FECHA',
+          evaluadoPor: null,
+          idAutorizador: coordinadora?.id ?? '',
+        },
+        pollo?.cantidadActual ?? 0,
+      )
+
+      const despues = await dependencias.consultarReporteGestion(MES_ACTUAL)
+
+      expect(despues.descartesRegistrados).toBe(antes.descartesRegistrados + 1)
+      expect(kilosDescartados(despues)).toBe(kilosDescartados(antes) + 2)
+    })
+
+    it('el voluntario no ve el reporte', async () => {
+      const { consultarReporteGestion } = await entrarComo('voluntario@comedor.test')
+
+      await expect(consultarReporteGestion(MES_ACTUAL)).rejects.toMatchObject({ estado: 403 })
+    })
+
+    it('un mes que no ha empezado no llega al servidor', async () => {
+      const { consultarReporteGestion } = await entrarComo('coordinadora@comedor.test')
+
+      await expect(consultarReporteGestion(periodoSiguiente(MES_ACTUAL))).rejects.toBeInstanceOf(
+        PeriodoInvalido,
+      )
     })
   })
 })

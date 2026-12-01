@@ -106,8 +106,13 @@ import {
   crearExportarPadron,
   type ExportarPadron,
 } from '@/modules/reportes/application/exportarPadron.ts'
+import {
+  crearConsultarReporteGestion,
+  type ConsultarReporteGestion,
+} from '@/modules/reportes/application/consultarReporteGestion.ts'
 import { DescargaNavegador } from '@/modules/reportes/infrastructure/dispositivo/DescargaNavegador.ts'
 import { ExportacionHttpRepository } from '@/modules/reportes/infrastructure/http/ExportacionHttpRepository.ts'
+import { ReporteGestionHttpRepository } from '@/modules/reportes/infrastructure/http/ReporteGestionHttpRepository.ts'
 import {
   crearConsultarRetencion,
   type ConsultarRetencion,
@@ -188,6 +193,7 @@ export interface Dependencias {
   readonly registrarLote: RegistrarLote
   readonly consultarDescartes: ConsultarDescartes
   readonly registrarDescarte: RegistrarDescarte
+  readonly consultarReporteGestion: ConsultarReporteGestion
 }
 
 export function crearDependencias({ apiBaseUrl }: Pick<Entorno, 'apiBaseUrl'>): Dependencias {
@@ -215,6 +221,7 @@ export function crearDependencias({ apiBaseUrl }: Pick<Entorno, 'apiBaseUrl'>): 
   const cuentas = new CuentasHttpRepository(http)
   const inventario = new InventarioHttpRepository(http)
   const descartes = new DescartesHttpRepository(http)
+  const reporteGestion = new ReporteGestionHttpRepository(http)
   const hoy = () => fechaDeHoy()
 
   return {
@@ -270,5 +277,6 @@ export function crearDependencias({ apiBaseUrl }: Pick<Entorno, 'apiBaseUrl'>): 
     registrarLote: crearRegistrarLote({ repositorio: inventario, hoy }),
     consultarDescartes: crearConsultarDescartes({ repositorio: descartes }),
     registrarDescarte: crearRegistrarDescarte({ repositorio: descartes }),
+    consultarReporteGestion: crearConsultarReporteGestion({ repositorio: reporteGestion, hoy }),
   }
 }
