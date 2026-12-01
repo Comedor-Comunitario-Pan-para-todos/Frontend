@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest'
 import {
   enFrase,
   textoDeCupos,
+  textoDeCuposLibres,
   textoDeDia,
   textoDeFaltantes,
   textoDeFecha,
   textoDeHora,
   textoDeHorario,
+  textoDeTurno,
 } from '@/modules/convocatorias/ui/convocatoria/textos.ts'
 
 /** Los espacios fijos de las horas, como espacios normales. */
@@ -43,6 +45,14 @@ describe('textos de las convocatorias', () => {
 
   it('concuerda en singular y plural', () => {
     expect([textoDeCupos(1), textoDeCupos(6)]).toEqual(['1 cupo', '6 cupos'])
+    expect(textoDeCuposLibres(1, 6)).toBe('Queda 1 de 6 cupos')
+    expect(textoDeCuposLibres(2, 6)).toBe('Quedan 2 de 6 cupos')
     expect([textoDeFaltantes(1), textoDeFaltantes(2)]).toEqual(['Falta 1', 'Faltan 2'])
+  })
+
+  it('el turno se lee dentro de una frase', () => {
+    const turno = textoDeTurno({ fecha: '2026-12-05', horaInicio: '08:00' })
+
+    expect(normal(turno)).toBe('sábado 5 de diciembre, 8:00 a. m.')
   })
 })
