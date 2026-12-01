@@ -14,7 +14,7 @@ export function SesionUsuario({ menu }: SesionUsuarioProps) {
   if (usuario === null) return null
 
   return (
-    <header className="flex items-center justify-between gap-2 border-b border-hairline bg-surface px-gutter py-2 md:px-8 lg:fixed lg:bottom-6 lg:left-4 lg:z-20 lg:w-56 lg:flex-col lg:items-stretch lg:border-t lg:border-b-0 lg:bg-transparent lg:p-0 lg:pt-4 print:hidden">
+    <header className="flex items-center justify-between gap-2 border-b border-hairline bg-surface px-gutter py-2 md:px-8 lg:fixed lg:bottom-0 lg:left-4 lg:z-20 lg:w-56 lg:flex-col lg:items-stretch lg:border-t lg:border-b-0 lg:p-0 lg:pt-4 lg:pb-6 print:hidden">
       <div className="flex min-w-0 items-center gap-3">
         {menu}
         <div className="min-w-0 lg:px-4">
