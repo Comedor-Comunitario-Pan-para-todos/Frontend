@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { crearDependencias } from '@/app/dependencias.ts'
+import { INSUMO_QUE_FALLA_UNA_VEZ, reiniciarAvisosMock } from '@/mocks/avisos.ts'
 import { reiniciarBeneficiariosMock } from '@/mocks/beneficiarios.ts'
 import { EQUIPOS_MOCK, reiniciarCadenaFrioMock } from '@/mocks/cadenaFrio.ts'
 import {
@@ -655,6 +656,98 @@ describe('crearDependencias', () => {
         await expect(reportarIncidente(reporteDe(EQUIPOS_MOCK[0]?.id ?? ''))).rejects.toMatchObject(
           { estado: 403 },
         )
+      },
+    )
+  })
+
+  describe('avisos de vencimiento', () => {
+    async function entrarComo(email: string) {
+      reiniciarInventarioMock()
+      reiniciarAvisosMock()
+      servidor.use(...handlers)
+      const dependencias = crearDependencias({ apiBaseUrl: '/api' })
+      await dependencias.iniciarSesion({ email, password: CLAVE_MOCK })
+      return dependencias
+    }
+
+    function enDias(dias: number): string {
+      const fecha = new Date(`${fechaDeHoy()}T12:00:00Z`)
+      fecha.setUTCDate(fecha.getUTCDate() + dias)
+      return fecha.toISOString().slice(0, 10)
+    }
+
+    it('la coordinadora ve los lotes vencidos aparte de los que vencen en 7 días', async () => {
+      const { consultarAvisosPendientes } = await entrarComo('coordinadora@comedor.test')
+
+      const { vencidos, porVencer } = await consultarAvisosPendientes()
+
+      expect(vencidos).toEqual([
+        expect.objectContaining({ insumo: 'Leche entera', bloqueado: true }),
+      ])
+      expect(porVencer.map((lote) => lote.insumo)).toEqual([
+        'Pollo en presas',
+        'Tomate chonto',
+        'Pan tajado',
+      ])
+    })
+
+    it('al marcar un lote como leído se marcan sus dos avisos y deja de salir', async () => {
+      const { consultarAvisosPendientes, marcarLoteLeido } = await entrarComo(
+        'coordinadora@comedor.test',
+      )
+      const [leche] = (await consultarAvisosPendientes()).vencidos
+
+      await marcarLoteLeido(leche!)
+
+      expect(leche?.idsDeAvisos).toHaveLength(2)
+      expect((await consultarAvisosPendientes()).vencidos).toEqual([])
+    })
+
+    it(`marcar ${INSUMO_QUE_FALLA_UNA_VEZ} falla una vez y a la segunda funciona`, async () => {
+      const { consultarAvisosPendientes, marcarLoteLeido } = await entrarComo(
+        'coordinadora@comedor.test',
+      )
+      const pan = (await consultarAvisosPendientes()).porVencer.find(
+        (lote) => lote.insumo === INSUMO_QUE_FALLA_UNA_VEZ,
+      )
+
+      await expect(marcarLoteLeido(pan!)).rejects.toMatchObject({ estado: 500 })
+      await marcarLoteLeido(pan!)
+
+      const { porVencer } = await consultarAvisosPendientes()
+      expect(porVencer.map((lote) => lote.insumo)).not.toContain(INSUMO_QUE_FALLA_UNA_VEZ)
+    })
+
+    it('un lote recién registrado que vence pronto aparece en los avisos', async () => {
+      const { consultarAvisosPendientes, registrarLote } = await entrarComo(
+        'coordinadora@comedor.test',
+      )
+
+      await registrarLote({
+        insumo: 'Yogur de fresa',
+        categoria: 'Lácteos',
+        cantidad: 6,
+        unidad: 'L',
+        fechaRecepcion: fechaDeHoy(),
+        fechaVencimiento: enDias(2),
+        codigo: null,
+        donante: null,
+        observaciones: null,
+      })
+
+      const { porVencer } = await consultarAvisosPendientes()
+      expect(porVencer.map((lote) => lote.insumo)).toContain('Yogur de fresa')
+    })
+
+    it.each(['voluntario@comedor.test', 'presidente@comedor.test', 'donante@comedor.test'])(
+      '%s no ve los avisos',
+      async (email) => {
+        const { consultarAvisosPendientes, marcarLoteLeido } = await entrarComo(email)
+
+        await expect(consultarAvisosPendientes()).rejects.toMatchObject({ estado: 403 })
+        await expect(marcarLoteLeido({ idsDeAvisos: ['x'] })).rejects.toMatchObject({
+          estado: 403,
+        })
       },
     )
   })

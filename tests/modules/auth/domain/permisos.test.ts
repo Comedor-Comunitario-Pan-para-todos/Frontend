@@ -147,6 +147,15 @@ describe('tienePermiso', () => {
     expect(tienePermiso(usuarioConRol(rol), 'convocatorias.responder')).toBe(responde)
   })
 
+  it.each<[Rol, boolean]>([
+    ['COORDINADORA', true],
+    ['VOLUNTARIO', false],
+    ['PRESIDENTE_JAC', false],
+    ['DONANTE', false],
+  ])('%s ve los avisos de vencimiento: %s', (rol, esperado) => {
+    expect(tienePermiso(usuarioConRol(rol), 'inventario.verAvisos')).toBe(esperado)
+  })
+
   it('sin usuario no concede ningún permiso', () => {
     expect(tienePermiso(null, 'inicio.ver')).toBe(false)
   })
