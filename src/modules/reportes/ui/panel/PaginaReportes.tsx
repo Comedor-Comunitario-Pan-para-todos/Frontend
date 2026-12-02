@@ -1,7 +1,8 @@
+import { BalanceDonacionesCard } from '@/modules/reportes/ui/acceso/BalanceDonacionesCard.tsx'
 import { InformeGestionCard } from '@/modules/reportes/ui/acceso/InformeGestionCard.tsx'
 import { ExportarPadron } from '@/modules/reportes/ui/exportarPadron/ExportarPadron.tsx'
 
-/** Reportes del Presidente de la JAC: el informe de gestión (RF-16) y el padrón para la Alcaldía (HU-22). */
+/** Reportes del Presidente de la JAC: el informe de gestión (RF-16), el balance de donaciones (RF-17) y el padrón para la Alcaldía (HU-22). */
 export function PaginaReportes() {
   return (
     <div className="mx-auto flex w-full max-w-content flex-col gap-6">
@@ -14,6 +15,7 @@ export function PaginaReportes() {
       </header>
 
       <InformeGestionCard />
+      <BalanceDonacionesCard />
       <ExportarPadron />
     </div>
   )

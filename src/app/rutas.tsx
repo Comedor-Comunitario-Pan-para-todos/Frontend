@@ -162,6 +162,25 @@ const PAGINAS_DE_MODULO: Readonly<Record<string, RouteObject[]>> = {
       ],
     },
     {
+      path: 'balance',
+      element: (
+        <ConPermiso permiso="reportes.verBalance" alternativa={<PaginaSinAcceso />}>
+          <Outlet />
+        </ConPermiso>
+      ),
+      children: [
+        {
+          index: true,
+          lazy: async () => {
+            const { PaginaBalance } =
+              await import('@/modules/reportes/ui/balance/PaginaBalance.tsx')
+            return { Component: PaginaBalance }
+          },
+          hydrateFallbackElement: <PantallaCarga />,
+        },
+      ],
+    },
+    {
       path: 'retencion',
       element: (
         <ConPermiso permiso="retencion.gestionar" alternativa={<PaginaSinAcceso />}>

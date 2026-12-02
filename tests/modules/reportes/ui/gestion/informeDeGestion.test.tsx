@@ -299,7 +299,9 @@ describe('informe de gestión', () => {
     iniciarSesionDePrueba(DONANTE)
     renderizarApp('/reportes')
 
-    expect(await screen.findByText('Este módulo estará disponible pronto.')).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'Balance de sus donaciones' }),
+    ).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Informe de gestión/ })).not.toBeInTheDocument()
   })
 
