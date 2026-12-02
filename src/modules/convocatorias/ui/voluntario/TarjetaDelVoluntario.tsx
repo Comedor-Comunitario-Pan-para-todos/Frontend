@@ -1,6 +1,7 @@
 import { Ban, CalendarCheck, CircleCheck } from 'lucide-react'
 import type { Convocatoria } from '@/modules/convocatorias/domain/Convocatoria.ts'
 import { cuposLibres, type SituacionDelVoluntario } from '@/modules/convocatorias/domain/cupos.ts'
+import type { Puesto } from '@/modules/convocatorias/domain/Puesto.ts'
 import { Alerta } from '@/shared/ui/Alerta.tsx'
 import { Boton } from '@/shared/ui/Boton.tsx'
 import { useRecuperarFoco } from '@/shared/ui/useRecuperarFoco.ts'
@@ -14,6 +15,7 @@ import {
   textoDeFecha,
   textoDeHorario,
 } from '../convocatoria/textos.ts'
+import { ChipPuesto } from '../puestos/ChipPuesto.tsx'
 
 interface TarjetaDelVoluntarioProps {
   readonly convocatoria: Convocatoria
@@ -23,6 +25,8 @@ interface TarjetaDelVoluntarioProps {
   readonly enEspera: boolean
   /** Se llenó justo antes de confirmarla. */
   readonly seLleno: boolean
+  /** El puesto del voluntario en este turno (RF-14). Sin esto no se muestra: no cargó. */
+  readonly puesto?: Puesto | null
   alConfirmar(): void
   alCancelar(): void
 }
@@ -52,6 +56,7 @@ export function TarjetaDelVoluntario({
   confirmando,
   enEspera,
   seLleno,
+  puesto,
   alConfirmar,
   alCancelar,
 }: TarjetaDelVoluntarioProps) {
@@ -81,6 +86,12 @@ export function TarjetaDelVoluntario({
             </p>
             {situacion !== 'CON_CUPO' && <Insignia situacion={situacion} />}
           </div>
+          {situacion === 'CONFIRMADA' && puesto !== undefined && (
+            <div className="flex flex-wrap items-center gap-2 pt-2">
+              <p className="text-label text-ink-secondary">Su puesto:</p>
+              <ChipPuesto puesto={puesto} />
+            </div>
+          )}
         </div>
       </div>
 
