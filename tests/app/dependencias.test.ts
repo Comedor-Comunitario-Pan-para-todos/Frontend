@@ -19,6 +19,7 @@ import {
 import { BeneficiarioDuplicado } from '@/modules/beneficiarios/domain/BeneficiarioDuplicado.ts'
 import { EquipoNoDisponible } from '@/modules/cadenaFrio/domain/EquipoNoDisponible.ts'
 import { ConvocatoriaRepetida } from '@/modules/convocatorias/domain/ConvocatoriaRepetida.ts'
+import { PuestoYaAsignado } from '@/modules/convocatorias/domain/PuestoYaAsignado.ts'
 import { respuestaA } from '@/modules/convocatorias/domain/respuestasDelTurno.ts'
 import { SinCupo } from '@/modules/convocatorias/domain/SinCupo.ts'
 import { ExistenciaInsuficiente } from '@/modules/descartes/domain/ExistenciaInsuficiente.ts'
@@ -326,6 +327,102 @@ describe('crearDependencias', () => {
 
       const despues = await voluntario.consultarConvocatoriasDelVoluntario()
       expect(despues.convocatorias.at(-1)).toMatchObject({ id: disputada?.id, estado: 'COMPLETA' })
+    })
+
+    describe('puestos', () => {
+      async function turnoDentroDeCuatroDias(coordinadora: Awaited<ReturnType<typeof entrarComo>>) {
+        const convocatorias = await coordinadora.consultarConvocatorias()
+        const turno = convocatorias.find(
+          (c) => c.fecha === enDias(4) && c.franja === 'MANANA_PREPARACION',
+        )
+        return coordinadora.consultarDetalleDeConvocatoria(turno?.id ?? '')
+      }
+
+      function enDias(dias: number) {
+        return fechaDeHoy(new Date(Date.now() + dias * 86_400_000))
+      }
+
+      it('la Coordinadora asigna un puesto y no lo puede cambiar', async () => {
+        const coordinadora = await entrarComo(CREDENCIALES.email)
+        const { convocatoria, confirmadas } = await turnoDentroDeCuatroDias(coordinadora)
+        const antes = await coordinadora.consultarPuestosDelTurno(convocatoria.id)
+        const sinPuesto = confirmadas.find((c) => c.voluntario.nombreCompleto === 'Silvio Arango')
+
+        expect(antes.map((a) => a.puesto)).toEqual([
+          'CONTROL_REJA',
+          'SERVIR_SALON',
+          'LAVADO_MENAJE',
+        ])
+        await expect(
+          coordinadora.asignarPuesto(sinPuesto?.id ?? '', 'LAVADO_MENAJE'),
+        ).rejects.toBeInstanceOf(PuestoYaAsignado)
+      })
+
+      it('si otra persona le dio puesto primero, avisa y la lista queda al día', async () => {
+        const coordinadora = await entrarComo(CREDENCIALES.email)
+        const { convocatoria, confirmadas } = await turnoDentroDeCuatroDias(coordinadora)
+        const marta = confirmadas.find((c) => c.voluntario.nombreCompleto === 'Marta Gómez')
+
+        await expect(
+          coordinadora.asignarPuesto(marta?.id ?? '', 'LAVADO_MENAJE'),
+        ).rejects.toBeInstanceOf(PuestoYaAsignado)
+
+        const despues = await coordinadora.consultarPuestosDelTurno(convocatoria.id)
+        expect(despues).toContainEqual(
+          expect.objectContaining({ idDisponibilidad: marta?.id, puesto: 'COCINA_PESAJE' }),
+        )
+      })
+
+      it('un fallo del servidor no asigna y se puede reintentar', async () => {
+        const coordinadora = await entrarComo(CREDENCIALES.email)
+        const { convocatoria, confirmadas } = await turnoDentroDeCuatroDias(coordinadora)
+        const ernesto = confirmadas.find((c) => c.voluntario.nombreCompleto === 'Ernesto Morales')
+
+        await expect(
+          coordinadora.asignarPuesto(ernesto?.id ?? '', 'SERVIR_SALON'),
+        ).rejects.toMatchObject({ estado: 500 })
+        await coordinadora.asignarPuesto(ernesto?.id ?? '', 'SERVIR_SALON')
+
+        const despues = await coordinadora.consultarPuestosDelTurno(convocatoria.id)
+        expect(despues).toContainEqual(
+          expect.objectContaining({ idDisponibilidad: ernesto?.id, puesto: 'SERVIR_SALON' }),
+        )
+      })
+
+      it('el voluntario ve su puesto en el turno de hoy que confirmó', async () => {
+        const voluntario = await entrarComo('voluntario@comedor.test')
+        await expect(voluntario.consultarMisTurnosDeHoy()).resolves.toEqual([])
+        await expect(voluntario.consultarMisPuestos()).resolves.toMatchObject([
+          { puesto: 'SERVIR_SALON' },
+        ])
+        const { convocatorias } = await voluntario.consultarConvocatoriasDelVoluntario()
+        const deHoy = convocatorias.find(
+          (c) => c.fecha === enDias(0) && c.franja === 'MANANA_PREPARACION',
+        )
+        await voluntario.confirmarTurno(deHoy?.id ?? '')
+        await expect(voluntario.consultarMisTurnosDeHoy()).resolves.toMatchObject([
+          { convocatoria: { id: deHoy?.id }, puesto: null },
+        ])
+
+        const coordinadora = await entrarComo(CREDENCIALES.email)
+        const { confirmadas } = await coordinadora.consultarDetalleDeConvocatoria(deHoy?.id ?? '')
+        const suya = confirmadas.find((c) => c.voluntario.id === 'mock-3')
+        await coordinadora.asignarPuesto(suya?.id ?? '', 'CONTROL_REJA')
+
+        const otraVez = await entrarComo('voluntario@comedor.test')
+        await expect(otraVez.consultarMisTurnosDeHoy()).resolves.toMatchObject([
+          { convocatoria: { id: deHoy?.id }, puesto: 'CONTROL_REJA' },
+        ])
+      })
+
+      it('el voluntario no puede asignar puestos', async () => {
+        const voluntario = await entrarComo('voluntario@comedor.test')
+        const { misRespuestas } = await voluntario.consultarConvocatoriasDelVoluntario()
+
+        await expect(
+          voluntario.asignarPuesto(misRespuestas[0]?.id ?? '', 'CONTROL_REJA'),
+        ).rejects.toMatchObject({ estado: 403 })
+      })
     })
 
     it('un fallo del servidor no publica y se puede reintentar', async () => {
