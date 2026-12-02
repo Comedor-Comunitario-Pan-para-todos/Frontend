@@ -86,7 +86,7 @@ Respuesta 200 con el avance tal como quedó guardado:
 | Pieza | Dónde |
 | :--- | :--- |
 | Pantalla de la guía, en `/induccion` (no está en el menú) | `src/modules/induccion/ui/guia/` |
-| Tarjeta de acceso en el Inicio mientras falte algún tema | `src/modules/induccion/ui/acceso/` |
+| Tarjeta de la guía en el Inicio, con su avance | `src/modules/induccion/ui/acceso/` |
 | Cálculo del avance y del tema que toca leer | `src/modules/induccion/domain/avanceInduccion.ts` |
 
 * Al entrar se abre el primer tema, en orden, que falta por leer.
@@ -96,8 +96,10 @@ Respuesta 200 con el avance tal como quedó guardado:
 * Cuando se guarda un tema, se abre solo el siguiente que falta.
 * Los temas `higiene`, `trato-digno`, `alimentos` y `emergencias` tienen ícono
   propio. Un tema nuevo con otro `id` se muestra con un libro abierto.
-* La tarjeta del Inicio desaparece cuando la persona leyó todos los temas. Si la
-  guía no carga, la tarjeta no aparece y el resto del Inicio sigue funcionando.
+* La tarjeta del Inicio invita a empezar o a continuar mientras falte algún tema.
+  Cuando la persona leyó todos, se queda como «Completada» con el enlace «Volver a
+  leer la guía». Si la guía no carga o no tiene temas, la tarjeta no aparece y el
+  resto del Inicio sigue funcionando.
 
 ---
 
