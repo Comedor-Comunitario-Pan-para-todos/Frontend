@@ -1,12 +1,12 @@
 import { ConPermiso } from '@/modules/auth/ui/ConPermiso.tsx'
 import { ConvocatoriasCard } from '@/modules/convocatorias/ui/acceso/ConvocatoriasCard.tsx'
 import { PuestoDeHoyCard } from '@/modules/convocatorias/ui/acceso/PuestoDeHoyCard.tsx'
-import { InduccionPendienteCard } from '@/modules/induccion/ui/acceso/InduccionPendienteCard.tsx'
+import { GuiaInduccionCard } from '@/modules/induccion/ui/acceso/GuiaInduccionCard.tsx'
 import { PaginaProximamente } from './PaginaProximamente.tsx'
 
 /**
- * El Inicio todavía no tiene contenido propio. Mientras tanto muestra el acceso a la guía de
- * inducción (RF-15) a quien le falte leerla, y a los voluntarios su puesto de hoy (RF-14) y las
+ * El Inicio todavía no tiene contenido propio. Mientras tanto muestra la guía de inducción
+ * (RF-15) con su avance, y a los voluntarios su puesto de hoy (RF-14) y las
  * convocatorias (RF-13).
  */
 export function PaginaInicio() {
@@ -17,7 +17,7 @@ export function PaginaInicio() {
         <PuestoDeHoyCard />
       </ConPermiso>
       <ConPermiso permiso="induccion.ver">
-        <InduccionPendienteCard />
+        <GuiaInduccionCard />
       </ConPermiso>
       <ConPermiso permiso="convocatorias.responder">
         <ConvocatoriasCard />
