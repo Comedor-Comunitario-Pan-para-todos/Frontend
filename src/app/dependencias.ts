@@ -76,6 +76,10 @@ import { AutorizacionTutorHttpRepository } from '@/modules/beneficiarios/infrast
 import { BeneficiarioHttpRepository } from '@/modules/beneficiarios/infrastructure/http/BeneficiarioHttpRepository.ts'
 import { ConsentimientoHttpRepository } from '@/modules/beneficiarios/infrastructure/http/ConsentimientoHttpRepository.ts'
 import {
+  crearAsignarPuesto,
+  type AsignarPuesto,
+} from '@/modules/convocatorias/application/asignarPuesto.ts'
+import {
   crearCancelarTurno,
   type CancelarTurno,
 } from '@/modules/convocatorias/application/cancelarTurno.ts'
@@ -95,6 +99,18 @@ import {
   crearConsultarDetalle,
   type ConsultarDetalle,
 } from '@/modules/convocatorias/application/consultarDetalle.ts'
+import {
+  crearConsultarMisPuestos,
+  type ConsultarMisPuestos,
+} from '@/modules/convocatorias/application/consultarMisPuestos.ts'
+import {
+  crearConsultarMisTurnosDeHoy,
+  type ConsultarMisTurnosDeHoy,
+} from '@/modules/convocatorias/application/consultarMisTurnosDeHoy.ts'
+import {
+  crearConsultarPuestosDelTurno,
+  type ConsultarPuestosDelTurno,
+} from '@/modules/convocatorias/application/consultarPuestosDelTurno.ts'
 import {
   crearPublicarConvocatoria,
   type PublicarConvocatoria,
@@ -234,6 +250,10 @@ export interface Dependencias {
   readonly publicarConvocatoria: PublicarConvocatoria
   readonly confirmarTurno: ConfirmarTurno
   readonly cancelarTurno: CancelarTurno
+  readonly consultarPuestosDelTurno: ConsultarPuestosDelTurno
+  readonly asignarPuesto: AsignarPuesto
+  readonly consultarMisPuestos: ConsultarMisPuestos
+  readonly consultarMisTurnosDeHoy: ConsultarMisTurnosDeHoy
   readonly consultarEquipos: ConsultarEquipos
   readonly reportarIncidente: ReportarIncidente
 }
@@ -331,6 +351,10 @@ export function crearDependencias({ apiBaseUrl }: Pick<Entorno, 'apiBaseUrl'>): 
     publicarConvocatoria: crearPublicarConvocatoria({ repositorio: convocatorias, hoy }),
     confirmarTurno: crearConfirmarTurno({ repositorio: convocatorias }),
     cancelarTurno: crearCancelarTurno({ repositorio: convocatorias }),
+    consultarPuestosDelTurno: crearConsultarPuestosDelTurno({ repositorio: convocatorias }),
+    asignarPuesto: crearAsignarPuesto({ repositorio: convocatorias }),
+    consultarMisPuestos: crearConsultarMisPuestos({ repositorio: convocatorias }),
+    consultarMisTurnosDeHoy: crearConsultarMisTurnosDeHoy({ repositorio: convocatorias, hoy }),
     consultarEquipos: crearConsultarEquipos({ repositorio: cadenaFrio }),
     reportarIncidente: crearReportarIncidente({ repositorio: cadenaFrio }),
   }
