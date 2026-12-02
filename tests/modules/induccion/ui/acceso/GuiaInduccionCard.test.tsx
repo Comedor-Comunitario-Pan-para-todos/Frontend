@@ -18,7 +18,7 @@ function responderGuia(modulosLeidos: string[]) {
   )
 }
 
-describe('acceso a la guía desde el Inicio', () => {
+describe('tarjeta de la guía en el Inicio', () => {
   beforeEach(() => {
     localStorage.clear()
     reiniciarInduccionMock()
@@ -49,8 +49,26 @@ describe('acceso a la guía desde el Inicio', () => {
     expect(within(tarjeta).getByRole('link', { name: 'Empezar la guía' })).toBeVisible()
   })
 
-  it('desaparece cuando ya terminó la inducción', async () => {
+  it('se queda como completada cuando ya terminó la inducción, para volver a leerla', async () => {
     responderGuia(MODULOS_INDUCCION.map((m) => m.id))
+    iniciarSesionDePrueba(VOLUNTARIO)
+    renderizarApp('/')
+
+    const tarjeta = await screen.findByRole('region', { name: 'Su guía de inducción' })
+    expect(tarjeta).toHaveTextContent('Completada · leyó los 4 temas')
+    expect(within(tarjeta).getByRole('progressbar')).toHaveAttribute('value', '4')
+    expect(within(tarjeta).getByRole('link', { name: 'Volver a leer la guía' })).toHaveAttribute(
+      'href',
+      '/induccion',
+    )
+  })
+
+  it('no aparece si la guía todavía no tiene temas', async () => {
+    servidor.use(
+      http.get('*/api/induccion', () =>
+        HttpResponse.json({ modulos: [], progreso: { modulosLeidos: [] } }),
+      ),
+    )
     iniciarSesionDePrueba(VOLUNTARIO)
     renderizarApp('/')
 
