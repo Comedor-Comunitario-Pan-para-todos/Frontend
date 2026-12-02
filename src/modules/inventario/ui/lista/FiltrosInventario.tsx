@@ -6,16 +6,20 @@ import type { ListaDeLotes } from './useInventario.ts'
 
 const TODOS_LOS_ESTADOS = ''
 
+// «Vencidos» siempre saldría vacío: el servidor ya pasa los lotes vencidos a `BLOQUEADO`.
+const ESTADOS_FILTRABLES = ESTADOS_DE_LOTE.filter((estado) => estado !== 'VENCIDO')
+
 const NOMBRE_DE_ESTADO: Record<EstadoDeLote, string> = {
   DISPONIBLE: 'Disponibles',
   AGOTADO: 'Agotados',
   VENCIDO: 'Vencidos',
+  BLOQUEADO: 'Bloqueados',
   DESCARTADO: 'Descartados',
 }
 
 const OPCIONES_ESTADO = [
   { valor: TODOS_LOS_ESTADOS, etiqueta: 'Todos' },
-  ...ESTADOS_DE_LOTE.map((estado) => ({ valor: estado, etiqueta: NOMBRE_DE_ESTADO[estado] })),
+  ...ESTADOS_FILTRABLES.map((estado) => ({ valor: estado, etiqueta: NOMBRE_DE_ESTADO[estado] })),
 ]
 
 const TODOS = 'todos'
@@ -27,7 +31,7 @@ const OPCIONES_VENCIMIENTO = [
 ]
 
 function aEstado(valor: string): EstadoDeLote | null {
-  return ESTADOS_DE_LOTE.find((estado) => estado === valor) ?? null
+  return ESTADOS_FILTRABLES.find((estado) => estado === valor) ?? null
 }
 
 export function FiltrosInventario({ lista }: { readonly lista: ListaDeLotes }) {

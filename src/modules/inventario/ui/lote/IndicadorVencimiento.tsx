@@ -1,6 +1,7 @@
 import {
   CircleCheck,
   Clock,
+  Lock,
   OctagonAlert,
   PackageX,
   TriangleAlert,
@@ -39,7 +40,22 @@ function textoDeVencimiento(dias: number): string {
   return `Vence en ${dias} días`
 }
 
+function enMinuscula(texto: string): string {
+  return texto.charAt(0).toLowerCase() + texto.slice(1)
+}
+
 export function IndicadorVencimiento({ lote, hoy }: IndicadorVencimientoProps) {
+  if (lote.estado === 'BLOQUEADO') {
+    // Lo bloqueó el servidor: se dice siempre en rojo, aunque por la fecha aún falte un día.
+    const vencimiento = textoDeVencimiento(diasParaVencer(lote.fechaVencimiento, hoy))
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-pill bg-danger-soft px-3 py-1 text-label font-medium text-danger">
+        <Lock aria-hidden="true" className="size-4 shrink-0" />
+        Bloqueado: {enMinuscula(vencimiento)}
+      </span>
+    )
+  }
+
   const sinExistencias = lote.estado === 'AGOTADO' || lote.estado === 'DESCARTADO'
   const nivel = sinExistencias ? 'sin-existencias' : nivelDeVencimiento(lote.fechaVencimiento, hoy)
   const { Icono, clases } = APARIENCIA[nivel]
