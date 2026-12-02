@@ -31,7 +31,7 @@ const CAMPOS = [
 const FECHA = /^\d{4}-\d{2}-\d{2}/
 const UN_DIA_MS = 86_400_000
 
-interface LoteMock {
+export interface LoteMock {
   readonly id: string
   readonly codigoLote: string
   readonly nombreInsumo: string
@@ -223,6 +223,11 @@ export function reiniciarInventarioMock(): void {
 
 export function loteMock(id: string): LoteMock | undefined {
   return lotes.find((lote) => lote.id === id)
+}
+
+/** Los lotes como están ahora, para que el mock de avisos los revise como lo hace el backend. */
+export function lotesMock(): readonly LoteMock[] {
+  return lotes
 }
 
 export function loteMockPorInsumo(insumo: string): LoteMock | undefined {
