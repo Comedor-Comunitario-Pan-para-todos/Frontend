@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
 import { ConvocatoriaRepetida } from '@/modules/convocatorias/domain/ConvocatoriaRepetida.ts'
+import { PuestoYaAsignado } from '@/modules/convocatorias/domain/PuestoYaAsignado.ts'
 import { SinCupo } from '@/modules/convocatorias/domain/SinCupo.ts'
 import { ConvocatoriasHttpRepository } from '@/modules/convocatorias/infrastructure/http/ConvocatoriasHttpRepository.ts'
 import { AxiosHttpClient } from '@/shared/infrastructure/http/AxiosHttpClient.ts'
@@ -23,6 +24,7 @@ const repositorio = new ConvocatoriasHttpRepository(
 
 const CONVOCATORIAS = '*/api/voluntariado/convocatorias'
 const DISPONIBILIDAD = '*/api/voluntariado/disponibilidad'
+const ASIGNACIONES = '*/api/voluntariado/asignaciones'
 
 // Como la manda el backend: con quién la creó y su correo, que la pantalla no necesita.
 const SABADO_DTO = {
@@ -69,6 +71,24 @@ const ELENA_DTO = {
   fechaRegistro: '2026-11-29T10:00:00.000Z',
   actualizadoEn: DISPONIBILIDAD_ELENA.respondidaEn,
   voluntario: DISPONIBILIDAD_ELENA.voluntario,
+}
+
+// Como la manda el backend: con la respuesta completa, el turno y el correo del voluntario.
+const PUESTO_DE_CARLOS_DTO = {
+  id: 'asi-carlos',
+  disponibilidadId: 'dis-carlos',
+  estacionTrabajo: 'CONTROL_REJA',
+  asistenciaConfirmada: false,
+  checklistInduccionCompletado: false,
+  notasDesempeno: null,
+  disponibilidad: { ...CARLOS_DTO, estado: 'SELECCIONADO', convocatoria: SABADO_DTO },
+}
+
+const PUESTO_DE_CARLOS = {
+  id: 'asi-carlos',
+  idDisponibilidad: 'dis-carlos',
+  idConvocatoria: 'con-sabado',
+  puesto: 'CONTROL_REJA',
 }
 
 function pagina(data: unknown[], totalPages = 1) {
@@ -258,5 +278,77 @@ describe('ConvocatoriasHttpRepository', () => {
     await repositorio.cancelar('dis-carlos', 'Me cambiaron el turno.')
 
     expect(cuerpo).toEqual({ motivo: 'Me cambiaron el turno.' })
+  })
+
+  describe('puestos', () => {
+    it('los de un turno, solo con lo que usa la pantalla', async () => {
+      let consulta = ''
+      servidor.use(
+        http.get(ASIGNACIONES, ({ request }) => {
+          consulta = new URL(request.url).search
+          return HttpResponse.json([PUESTO_DE_CARLOS_DTO])
+        }),
+      )
+
+      await expect(repositorio.consultarPuestos('con-sabado')).resolves.toEqual([PUESTO_DE_CARLOS])
+      expect(consulta).toBe('?convocatoriaId=con-sabado')
+    })
+
+    it('los del voluntario se piden sin turno', async () => {
+      let consulta = 'sin pedir'
+      servidor.use(
+        http.get(ASIGNACIONES, ({ request }) => {
+          consulta = new URL(request.url).search
+          return HttpResponse.json([PUESTO_DE_CARLOS_DTO])
+        }),
+      )
+
+      await expect(repositorio.consultarMisPuestos()).resolves.toEqual([PUESTO_DE_CARLOS])
+      expect(consulta).toBe('')
+    })
+
+    it('rechaza un puesto que no existe', async () => {
+      const raro = { ...PUESTO_DE_CARLOS_DTO, estacionTrabajo: 'BODEGA' }
+      servidor.use(http.get(ASIGNACIONES, () => HttpResponse.json([raro])))
+
+      await expect(repositorio.consultarMisPuestos()).rejects.toMatchObject({
+        tipo: 'respuesta-invalida',
+      })
+    })
+  })
+
+  describe('asignarPuesto', () => {
+    it('envía la respuesta y el puesto con los nombres del servidor', async () => {
+      let cuerpo: unknown
+      servidor.use(
+        http.post(ASIGNACIONES, async ({ request }) => {
+          cuerpo = await request.json()
+          return HttpResponse.json(
+            { ...PUESTO_DE_CARLOS_DTO, disponibilidad: undefined },
+            { status: 201 },
+          )
+        }),
+      )
+
+      await repositorio.asignarPuesto('dis-carlos', 'CONTROL_REJA')
+
+      expect(cuerpo).toEqual({ disponibilidadId: 'dis-carlos', estacionTrabajo: 'CONTROL_REJA' })
+    })
+
+    it('con un 409 avisa que ya tenía puesto', async () => {
+      servidor.use(http.post(ASIGNACIONES, () => rechazo(409)))
+
+      await expect(repositorio.asignarPuesto('dis-carlos', 'CONTROL_REJA')).rejects.toBeInstanceOf(
+        PuestoYaAsignado,
+      )
+    })
+
+    it('deja pasar los demás errores sin cambiarlos', async () => {
+      servidor.use(http.post(ASIGNACIONES, () => rechazo(400)))
+
+      await expect(repositorio.asignarPuesto('dis-carlos', 'CONTROL_REJA')).rejects.toMatchObject({
+        tipo: 'validacion',
+      })
+    })
   })
 })

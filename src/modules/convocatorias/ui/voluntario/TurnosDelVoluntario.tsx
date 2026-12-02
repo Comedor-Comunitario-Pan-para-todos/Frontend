@@ -2,6 +2,7 @@ import { CalendarCheck, CalendarDays } from 'lucide-react'
 import { useState } from 'react'
 import type { ConvocatoriasDelVoluntario } from '@/modules/convocatorias/application/consultarConvocatoriasDelVoluntario.ts'
 import { situacionDelVoluntario } from '@/modules/convocatorias/domain/cupos.ts'
+import { miPuestoEn } from '@/modules/convocatorias/domain/puestosDelTurno.ts'
 import { respuestaA, turnosConfirmados } from '@/modules/convocatorias/domain/respuestasDelTurno.ts'
 import { AvisoCentrado } from '@/shared/ui/AvisoCentrado.tsx'
 import { Boton } from '@/shared/ui/Boton.tsx'
@@ -9,6 +10,7 @@ import { SelectorOpciones } from '@/shared/ui/SelectorOpciones.tsx'
 import { CancelarTurnoDialog } from '../cancelar/CancelarTurnoDialog.tsx'
 import { useCancelarTurno } from '../cancelar/useCancelarTurno.ts'
 import { ListaPorDia } from '../convocatoria/ListaPorDia.tsx'
+import { useMisPuestos } from '../puestos/usePuestosDelVoluntario.ts'
 import { TarjetaDelVoluntario } from './TarjetaDelVoluntario.tsx'
 import { useConfirmarTurno } from './useConfirmarTurno.ts'
 
@@ -23,6 +25,7 @@ export function TurnosDelVoluntario({ datos }: TurnosDelVoluntarioProps) {
   const [vista, setVista] = useState<Vista>('todas')
   const confirmacion = useConfirmarTurno()
   const cancelacion = useCancelarTurno()
+  const misPuestos = useMisPuestos().data
   const mias = turnosConfirmados(convocatorias, misRespuestas)
   const visibles = vista === 'todas' ? convocatorias : mias
 
@@ -71,6 +74,7 @@ export function TurnosDelVoluntario({ datos }: TurnosDelVoluntarioProps) {
               confirmando={confirmacion.idConfirmando === id}
               enEspera={confirmacion.idConfirmando !== null && confirmacion.idConfirmando !== id}
               seLleno={confirmacion.idSinCupo === id}
+              puesto={misPuestos && miPuestoEn(id, misPuestos)}
               alConfirmar={() => confirmacion.confirmar(convocatoria)}
               alCancelar={() => {
                 if (respuesta) cancelacion.abrir({ convocatoria, idDisponibilidad: respuesta.id })

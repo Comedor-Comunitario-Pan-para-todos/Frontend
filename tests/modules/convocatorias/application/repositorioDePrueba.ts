@@ -12,6 +12,9 @@ export function repositorioDePrueba(
     consultarMisRespuestas: vi.fn(),
     confirmar: vi.fn(),
     cancelar: vi.fn(),
+    consultarPuestos: vi.fn(),
+    consultarMisPuestos: vi.fn(),
+    asignarPuesto: vi.fn(),
     ...cambios,
   }
 }

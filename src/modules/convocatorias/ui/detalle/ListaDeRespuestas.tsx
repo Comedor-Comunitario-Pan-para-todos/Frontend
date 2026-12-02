@@ -1,14 +1,16 @@
 import { Users } from 'lucide-react'
 import { useId } from 'react'
 import type { Disponibilidad } from '@/modules/convocatorias/domain/Disponibilidad.ts'
-import { FilaRespuesta } from './FilaRespuesta.tsx'
+import { FilaRespuesta, type PuestoDeLaFila } from './FilaRespuesta.tsx'
 
 interface ListaDeRespuestasProps {
   readonly titulo: string
   readonly respuestas: readonly Disponibilidad[]
+  /** El puesto de cada fila, cuando la lista es de quienes confirmaron y los puestos cargaron. */
+  readonly puestoDe?: (respuesta: Disponibilidad) => PuestoDeLaFila
 }
 
-export function ListaDeRespuestas({ titulo, respuestas }: ListaDeRespuestasProps) {
+export function ListaDeRespuestas({ titulo, respuestas, puestoDe }: ListaDeRespuestasProps) {
   const idTitulo = useId()
 
   return (
@@ -27,7 +29,11 @@ export function ListaDeRespuestas({ titulo, respuestas }: ListaDeRespuestasProps
       ) : (
         <ul className="overflow-hidden rounded-lg border border-hairline bg-surface">
           {respuestas.map((respuesta) => (
-            <FilaRespuesta key={respuesta.id} respuesta={respuesta} />
+            <FilaRespuesta
+              key={respuesta.id}
+              respuesta={respuesta}
+              puesto={puestoDe?.(respuesta)}
+            />
           ))}
         </ul>
       )}
