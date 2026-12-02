@@ -44,8 +44,7 @@ describe('avisos de vencimiento', () => {
     const vencidos = grupo(/Vencidos y bloqueados/)
     expect(within(vencidos).getAllByRole('listitem')).toHaveLength(1)
     expect(vencidos).toHaveTextContent('Leche entera')
-    expect(vencidos).toHaveTextContent('Bloqueado')
-    expect(vencidos).toHaveTextContent('Venció hace 2 días')
+    expect(vencidos).toHaveTextContent('Bloqueado: venció hace 2 días')
 
     const porVencer = within(grupo(/Por vencer/)).getAllByRole('listitem')
     expect(porVencer.map((fila) => fila.textContent)).toEqual([
