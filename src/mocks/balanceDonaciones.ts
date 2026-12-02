@@ -12,7 +12,8 @@ import { errorNest, solicitudInvalida } from './respuestasNest.ts'
 // * Hay movimiento del mes actual hasta seis meses atrás; los meses anteriores salen vacíos.
 // * Al Donante el servidor le manda lo usado y lo descartado en 0 y solo tiene donaciones
 //   de uno a cinco meses atrás: el mes actual le sale vacío.
-// * El mes de hace dos meses falla una vez con 500, para probar «Reintentar».
+// * El mes de hace dos meses responde 500 las tres primeras veces: la app reintenta sola dos
+//   veces, así que se ve el error y «Reintentar» ya trae el balance.
 
 const PUEDEN_VER: readonly Rol[] = ['COORDINADORA', 'PRESIDENTE_JAC', 'DONANTE']
 const PERIODO = /^[1-9]\d{3}-(0[1-9]|1[0-2])$/
@@ -27,10 +28,11 @@ interface Fila {
   descartado: number
 }
 
-const yaFallo = new Set<string>()
+const FALLOS_SEGUIDOS = 3
+const fallos = new Map<string, number>()
 
 export function reiniciarBalanceMock() {
-  yaFallo.clear()
+  fallos.clear()
 }
 
 function mesesAtras(periodo: string, hoy: string): number {
@@ -122,8 +124,9 @@ export function crearHandlersBalanceDonaciones(identificar: Identificar) {
       }
 
       const atras = mesesAtras(periodo, fechaDeHoy())
-      if (atras === 2 && !yaFallo.has(periodo)) {
-        yaFallo.add(periodo)
+      const fallosDelMes = fallos.get(periodo) ?? 0
+      if (atras === 2 && fallosDelMes < FALLOS_SEGUIDOS) {
+        fallos.set(periodo, fallosDelMes + 1)
         return errorNest(500, 'Internal server error', 'Internal Server Error')
       }
 

@@ -765,11 +765,13 @@ describe('crearDependencias', () => {
       expect(await kilosDescartados()).toBeCloseTo(antes + 2)
     })
 
-    it('el mes de hace dos meses falla la primera vez', async () => {
+    it('el mes de hace dos meses falla las tres primeras veces', async () => {
       const { consultarBalanceDonaciones } = await entrarComo('coordinadora@comedor.test')
       const periodo = periodoAnterior(MES_PASADO)
 
-      await expect(consultarBalanceDonaciones(periodo)).rejects.toMatchObject({ estado: 500 })
+      for (let intento = 0; intento < 3; intento += 1) {
+        await expect(consultarBalanceDonaciones(periodo)).rejects.toMatchObject({ estado: 500 })
+      }
       await expect(consultarBalanceDonaciones(periodo)).resolves.toMatchObject({ periodo })
     })
 
