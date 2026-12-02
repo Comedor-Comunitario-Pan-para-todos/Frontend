@@ -1,11 +1,15 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { useDependencias } from '@/app/contextoDependencias.ts'
 import type { PaginaDeLotes } from '@/modules/inventario/application/ports/InventarioRepository.ts'
 import type { EstadoDeLote } from '@/modules/inventario/domain/estadoDeLote.ts'
 import { useValorRetrasado } from '@/shared/ui/useValorRetrasado.ts'
 
 const RETRASO_BUSQUEDA_MS = 300
+
+/** `/inventario?buscar=Arroz` abre la lista buscando ese insumo; así llegan los avisos (RF-09). */
+const PARAMETRO_BUSCAR = 'buscar'
 
 export interface ListaDeLotes {
   readonly texto: string
@@ -27,9 +31,19 @@ export interface ListaDeLotes {
 
 export function useInventario(): ListaDeLotes {
   const { consultarInventario } = useDependencias()
-  const [texto, setTexto] = useState('')
+  const [parametros] = useSearchParams()
+  const pedido = parametros.get(PARAMETRO_BUSCAR) ?? ''
+  const [ultimoPedido, setUltimoPedido] = useState(pedido)
+  const [texto, setTexto] = useState(pedido)
   const [estadoBuscado, setEstadoBuscado] = useState<EstadoDeLote | null>(null)
   const [soloProximosAVencer, setSoloProximosAVencer] = useState(false)
+  // Si ya estaba en el inventario y llega otro pedido, se busca ese insumo sin filtros.
+  if (pedido !== ultimoPedido) {
+    setUltimoPedido(pedido)
+    setTexto(pedido)
+    setEstadoBuscado(null)
+    setSoloProximosAVencer(false)
+  }
   const escrito = texto.trim()
   const retrasado = useValorRetrasado(escrito, RETRASO_BUSQUEDA_MS)
   const textoBuscado = escrito === '' ? '' : retrasado

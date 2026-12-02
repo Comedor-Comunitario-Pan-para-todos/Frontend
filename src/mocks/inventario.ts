@@ -31,7 +31,7 @@ const CAMPOS = [
 const FECHA = /^\d{4}-\d{2}-\d{2}/
 const UN_DIA_MS = 86_400_000
 
-interface LoteMock {
+export interface LoteMock {
   readonly id: string
   readonly codigoLote: string
   readonly nombreInsumo: string
@@ -41,7 +41,7 @@ interface LoteMock {
   readonly unidadMedida: string
   readonly fechaRecepcion: string
   readonly fechaVencimiento: string
-  readonly estado: 'DISPONIBLE' | 'AGOTADO' | 'VENCIDO' | 'DESCARTADO'
+  readonly estado: 'DISPONIBLE' | 'AGOTADO' | 'VENCIDO' | 'BLOQUEADO' | 'DESCARTADO'
   readonly donacionOrigenId: string | null
   readonly nombreDonante: string | null
   readonly observaciones: string | null
@@ -170,9 +170,10 @@ function conHora(fecha: string): string {
   return `${fecha}T00:00:00.000Z`
 }
 
+// Como el backend desde RF-09: el lote vencido queda BLOQUEADO, no VENCIDO.
 function estadoSegun(cantidadActual: number, fechaVencimiento: string): LoteMock['estado'] {
   if (cantidadActual <= 0) return 'AGOTADO'
-  return fechaVencimiento.slice(0, 10) < fechaDeHoy() ? 'VENCIDO' : 'DISPONIBLE'
+  return fechaVencimiento.slice(0, 10) < fechaDeHoy() ? 'BLOQUEADO' : 'DISPONIBLE'
 }
 
 function siguienteCodigo(insumo: string, fechaRecepcion: string): string {
@@ -223,6 +224,11 @@ export function reiniciarInventarioMock(): void {
 
 export function loteMock(id: string): LoteMock | undefined {
   return lotes.find((lote) => lote.id === id)
+}
+
+/** Los lotes como están ahora, para que el mock de avisos los revise como lo hace el backend. */
+export function lotesMock(): readonly LoteMock[] {
+  return lotes
 }
 
 export function loteMockPorInsumo(insumo: string): LoteMock | undefined {

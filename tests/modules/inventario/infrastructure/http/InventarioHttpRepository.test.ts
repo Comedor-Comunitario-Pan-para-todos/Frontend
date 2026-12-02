@@ -101,13 +101,21 @@ describe('InventarioHttpRepository.consultar', () => {
     ['una cantidad vacía', { cantidadActual: '' }],
     ['una fecha que no existe', { fechaVencimiento: '2027-02-30T00:00:00.000Z' }],
     ['una unidad desconocida', { unidadMedida: 'BULTO' }],
-    ['un estado desconocido', { estado: 'BLOQUEADO' }],
+    ['un estado desconocido', { estado: 'EN_ALERTA_FEFO' }],
   ])('rechaza la respuesta con %s', async (_caso, cambio) => {
     responder(pagina([{ ...DTO_LOTE, ...cambio }]))
 
     const error = await repositorio.consultar(CRITERIOS).catch((capturado: unknown) => capturado)
 
     expect(esErrorApi(error) && error.tipo).toBe('respuesta-invalida')
+  })
+
+  it('lee el lote que el servidor bloqueó por vencido (RF-09)', async () => {
+    responder(pagina([{ ...DTO_LOTE, estado: 'BLOQUEADO' }]))
+
+    const { lotes } = await repositorio.consultar(CRITERIOS)
+
+    expect(lotes[0]?.estado).toBe('BLOQUEADO')
   })
 
   it('sin filtros solo envía la página y el tamaño', async () => {

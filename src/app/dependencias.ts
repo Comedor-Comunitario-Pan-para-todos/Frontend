@@ -7,6 +7,15 @@ import {
 import { SesionLocalStorage } from '@/modules/auth/infrastructure/dispositivo/SesionLocalStorage.ts'
 import { AuthHttpRepository } from '@/modules/auth/infrastructure/http/AuthHttpRepository.ts'
 import {
+  crearConsultarAvisosPendientes,
+  type ConsultarAvisosPendientes,
+} from '@/modules/avisos/application/consultarAvisosPendientes.ts'
+import {
+  crearMarcarLoteLeido,
+  type MarcarLoteLeido,
+} from '@/modules/avisos/application/marcarLoteLeido.ts'
+import { AvisosHttpRepository } from '@/modules/avisos/infrastructure/http/AvisosHttpRepository.ts'
+import {
   crearAutorizarUsoDeImagen,
   type AutorizarUsoDeImagen,
 } from '@/modules/beneficiarios/application/autorizarUsoDeImagen.ts'
@@ -241,6 +250,8 @@ export interface Dependencias {
   readonly cambiarEstadoCuenta: CambiarEstadoCuenta
   readonly consultarInventario: ConsultarInventario
   readonly registrarLote: RegistrarLote
+  readonly consultarAvisosPendientes: ConsultarAvisosPendientes
+  readonly marcarLoteLeido: MarcarLoteLeido
   readonly consultarDescartes: ConsultarDescartes
   readonly registrarDescarte: RegistrarDescarte
   readonly consultarReporteGestion: ConsultarReporteGestion
@@ -282,6 +293,7 @@ export function crearDependencias({ apiBaseUrl }: Pick<Entorno, 'apiBaseUrl'>): 
   const retencion = new RetencionHttpRepository(http)
   const cuentas = new CuentasHttpRepository(http)
   const inventario = new InventarioHttpRepository(http)
+  const avisos = new AvisosHttpRepository(http)
   const descartes = new DescartesHttpRepository(http)
   const reporteGestion = new ReporteGestionHttpRepository(http)
   const convocatorias = new ConvocatoriasHttpRepository(http)
@@ -339,6 +351,8 @@ export function crearDependencias({ apiBaseUrl }: Pick<Entorno, 'apiBaseUrl'>): 
     cambiarEstadoCuenta: crearCambiarEstadoCuenta({ repositorio: cuentas }),
     consultarInventario: crearConsultarInventario({ repositorio: inventario }),
     registrarLote: crearRegistrarLote({ repositorio: inventario, hoy }),
+    consultarAvisosPendientes: crearConsultarAvisosPendientes({ repositorio: avisos, hoy }),
+    marcarLoteLeido: crearMarcarLoteLeido({ repositorio: avisos }),
     consultarDescartes: crearConsultarDescartes({ repositorio: descartes }),
     registrarDescarte: crearRegistrarDescarte({ repositorio: descartes }),
     consultarReporteGestion: crearConsultarReporteGestion({ repositorio: reporteGestion, hoy }),

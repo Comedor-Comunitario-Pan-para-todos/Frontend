@@ -83,6 +83,16 @@ describe('buscar y filtrar el inventario', () => {
     expect(filas()[0]).toHaveTextContent('Avena en hojuelas')
   })
 
+  it('filtra los bloqueados por vencidos y ya no ofrece «Vencidos»', async () => {
+    await abrirInventario()
+
+    await elegirEstado('Bloqueados')
+
+    await waitFor(() => expect(estado()).toHaveTextContent('1 lote'))
+    expect(filas()[0]).toHaveTextContent('Leche entera')
+    expect(screen.queryByRole('option', { name: 'Vencidos' })).toBeNull()
+  })
+
   it('muestra solo los que vencen en los próximos 15 días, sin los ya vencidos', async () => {
     await abrirInventario()
 

@@ -40,7 +40,7 @@ describe('inventario', () => {
     expect(screen.getByRole('heading', { name: 'Inventario', level: 1 })).toBeInTheDocument()
     expect(filas()).toHaveLength(10)
     expect(filas()[0]).toHaveTextContent('Leche entera')
-    expect(filas()[0]).toHaveTextContent('Venció hace 2 días')
+    expect(filas()[0]).toHaveTextContent('Bloqueado: venció hace 2 días')
     expect(filas()[1]).toHaveTextContent('Pollo en presas')
     expect(filas()[1]).toHaveTextContent('Vence mañana')
     expect(filas()[1]).toHaveTextContent('18 kg')

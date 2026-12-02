@@ -18,6 +18,8 @@ export type Permiso =
   | 'inventario.descartar'
   /** Reportar que una nevera o un congelador falló (RF-10, CU-08). */
   | 'inventario.reportarFrio'
+  /** Ver los avisos de lotes vencidos o por vencer y marcarlos como leídos (RF-09, HU-10). */
+  | 'inventario.verAvisos'
   | 'aportes.ver'
   | 'reportes.ver'
   /** Ver el informe mensual de gestión para la Junta (RF-16). */
@@ -49,6 +51,8 @@ const MATRIZ: Record<Permiso, readonly Rol[]> = {
   'inventario.registrar': ['COORDINADORA', 'VOLUNTARIO'],
   'inventario.descartar': ['COORDINADORA', 'VOLUNTARIO'],
   'inventario.reportarFrio': ['COORDINADORA', 'VOLUNTARIO'],
+  // HU-10 también nombra al cocinero, pero el backend solo deja consultar a la Coordinadora.
+  'inventario.verAvisos': ['COORDINADORA'],
   'aportes.ver': ['DONANTE'],
   'reportes.ver': ['COORDINADORA', 'PRESIDENTE_JAC', 'DONANTE'],
   'induccion.ver': ['COORDINADORA', 'VOLUNTARIO'],

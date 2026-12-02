@@ -16,7 +16,10 @@ lote muestra cuánto le falta para vencer.
   `inventario.registrar`). El backend también deja consultar al Presidente de la JAC,
   pero el frontend no le muestra la pantalla.
 * **Fuera de alcance:** descontar lo que se consume (`PATCH /inventario/lotes/:id/consumo`)
-  es de RF-17, y cambiar los umbrales del indicador es de RF-09.
+  es de RF-17.
+* **Los avisos** de lotes vencidos o por vencer son de RF-09: ver `AVISOS.md`. Desde ahí,
+  «Ver en inventario» abre `/inventario?buscar=<insumo>`: la lista empieza buscando ese
+  insumo y sin filtros.
 * **Descartar** alimentos de un lote y ver el historial es de RF-05: ver `DESCARTES.md`.
 * **Reportar una falla** de nevera o congelador es de RF-10: ver `CADENA_FRIO.md`.
 * La issue nombraba `/insumos`; el frontend sigue el contrato de Backend#99, `/inventario/lotes`.
@@ -35,9 +38,13 @@ el `estado` del servidor (ver 6).
 | 4 a 15 | Próximo | `warning` · «Vence en N días» |
 | Más de 15 | Seguro | `success` · «Vence en N días» |
 
-Un lote `AGOTADO` o `DESCARTADO` dice solo «Agotado» o «Descartado», en gris. Todos los
-niveles llevan ícono y texto, nunca solo color. Los umbrales viven en
-`src/modules/inventario/domain/vencimiento.ts` (`DIAS_CRITICOS`, `DIAS_DE_ALERTA`).
+Un lote `AGOTADO` o `DESCARTADO` dice solo «Agotado» o «Descartado», en gris. Un lote
+`BLOQUEADO` (el servidor lo bloqueó por vencido, RF-09) dice «Bloqueado: venció hace N días»,
+siempre en rojo y con candado. Todos los niveles llevan ícono y texto, nunca solo color.
+
+Los umbrales viven en `src/modules/inventario/domain/vencimiento.ts` (`DIAS_CRITICOS`,
+`DIAS_DE_ALERTA`). No se pueden cambiar desde la aplicación: el backend no tiene dónde
+guardarlos, y sus avisos usan otro número, 7 días (ver `AVISOS.md`).
 
 ---
 
@@ -47,7 +54,7 @@ niveles llevan ícono y texto, nunca solo color. Los umbrales viven en
 | :--- | :--- |
 | `page`, `limit` | Siempre; 10 lotes por página. |
 | `nombreInsumo` | Si hay búsqueda, sin espacios sobrantes y 300 ms después de dejar de escribir. |
-| `estado` | Si se filtra: `DISPONIBLE`, `AGOTADO`, `VENCIDO` o `DESCARTADO`. |
+| `estado` | Si se filtra: `DISPONIBLE`, `AGOTADO`, `BLOQUEADO` o `DESCARTADO`. |
 | `proximoAVencerDias` | `15` con «Vencen en 15 días». No incluye los ya vencidos. |
 
 ```json
@@ -81,6 +88,7 @@ niveles llevan ícono y texto, nunca solo color. Los umbrales viven en
 | Fechas | Se toman los 10 primeros caracteres (`AAAA-MM-DD`) y se ignora la hora. |
 | `nombreDonante`, `observaciones` | Opcionales; si faltan, `null`. |
 | `unidadMedida` | `KG`, `G`, `L`, `ML` o `UNIDAD`. Otra cosa es respuesta inválida. |
+| `estado` | `DISPONIBLE`, `AGOTADO`, `VENCIDO`, `BLOQUEADO` o `DESCARTADO`. Otra cosa es respuesta inválida. |
 
 El orden lo da el servidor; el frontend no reordena.
 
@@ -147,7 +155,7 @@ Por reportar en Backend#99.
 
 | Diferencia | Mientras no se arregle |
 | :--- | :--- |
-| El `estado` no pasa a `VENCIDO` con el tiempo: se calcula solo al registrar. | El indicador usa la fecha y dice bien si venció. El filtro «Vencidos» puede dejar por fuera lotes que ya vencieron. |
+| Desde Backend#106 el lote vencido pasa a `BLOQUEADO` (cada 12 horas) y `VENCIDO` ya no se usa. | El filtro ofrece «Bloqueados» y no «Vencidos», que saldría vacío. Mientras el servidor no lo revise, un lote vencido sigue `DISPONIBLE`, pero el indicador usa la fecha y dice bien que venció. |
 | `proximoAVencerDias` compara con la hora actual. | Un lote que vence hoy puede no salir en «Vencen en 15 días». |
 | No rechaza una fecha de recepción futura. | La valida el formulario. |
 
@@ -159,7 +167,8 @@ Por reportar en Backend#99.
 vuelve al inicio.
 
 * Empieza con 11 lotes, con fechas contadas desde hoy para que haya uno en cada nivel:
-  leche vencida hace 2 días, pollo que vence mañana, avena agotada y jabón que vence en 500 días.
+  leche vencida hace 2 días (`BLOQUEADO`, como lo deja el backend), pollo que vence mañana,
+  avena agotada y jabón que vence en 500 días.
 * Filtra, ordena FEFO y pagina como el backend. Valida el cuerpo y responde 400 con el
   formato de NestJS.
 * Responde 409 si el código ya existe y genera códigos como `LOT-2026-FRIJ-0001`.
