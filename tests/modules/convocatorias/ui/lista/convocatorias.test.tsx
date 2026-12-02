@@ -43,7 +43,7 @@ describe('convocatorias de la Coordinadora', () => {
     const enTotal = screen.getAllByRole('region')
     expect(enTotal).toHaveLength(4)
     expect(screen.getAllByText('Faltan 2')).toHaveLength(2)
-    expect(screen.getByText('Falta 1')).toBeVisible()
+    expect(screen.getAllByText('Falta 1')).toHaveLength(2)
   })
 
   it('al tocar una se ve quién confirmó y quién canceló, con su motivo', async () => {

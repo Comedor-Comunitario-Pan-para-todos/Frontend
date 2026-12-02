@@ -21,7 +21,7 @@ describe('acceso a las convocatorias desde el Inicio', () => {
     renderizarApp('/')
 
     const acceso = within(await screen.findByRole('region', { name: 'Convocatorias' }))
-    expect(acceso.getByText('Hay 3 turnos con cupo.')).toBeVisible()
+    expect(acceso.getByText('Hay 4 turnos con cupo.')).toBeVisible()
     expect(acceso.getByText(/^Su próximo turno: .+, 8:00 a. m.$/)).toBeVisible()
 
     await usuario.click(acceso.getByRole('link', { name: 'Ver convocatorias' }))
