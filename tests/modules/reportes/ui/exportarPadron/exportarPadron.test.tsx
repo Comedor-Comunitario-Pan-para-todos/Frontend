@@ -250,10 +250,12 @@ describe('exportar el padrón para la Alcaldía', () => {
     ).toBeInTheDocument()
   })
 
-  it('el Donante ve «Próximamente», sin el padrón', async () => {
+  it('el Donante ve el balance de sus donaciones, sin el padrón', async () => {
     abrirReportes(DONANTE)
 
-    expect(await screen.findByText('Este módulo estará disponible pronto.')).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'Balance de sus donaciones' }),
+    ).toBeInTheDocument()
     expect(
       screen.queryByRole('heading', { name: 'Padrón de beneficiarios' }),
     ).not.toBeInTheDocument()

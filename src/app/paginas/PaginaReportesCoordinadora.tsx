@@ -1,3 +1,4 @@
+import { BalanceDonacionesCard } from '@/modules/reportes/ui/acceso/BalanceDonacionesCard.tsx'
 import { InformeGestionCard } from '@/modules/reportes/ui/acceso/InformeGestionCard.tsx'
 import { RetencionCard } from '@/modules/retencion/ui/acceso/RetencionCard.tsx'
 
@@ -12,6 +13,7 @@ export function PaginaReportesCoordinadora() {
       </header>
 
       <InformeGestionCard />
+      <BalanceDonacionesCard />
       <RetencionCard />
     </div>
   )

@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw'
 import type { Rol } from '@/modules/auth/domain/Usuario.ts'
 import { crearHandlersAvisos } from './avisos.ts'
+import { crearHandlersBalanceDonaciones } from './balanceDonaciones.ts'
 import { crearHandlersBeneficiarios } from './beneficiarios.ts'
 import { crearHandlersCadenaFrio } from './cadenaFrio.ts'
 import { crearHandlersConvocatorias } from './convocatorias.ts'
@@ -91,6 +92,7 @@ export const handlers = [
   ...crearHandlersAvisos(buscarPorToken),
   ...crearHandlersDescartes(buscarPorToken),
   ...crearHandlersReporteGestion(buscarPorToken),
+  ...crearHandlersBalanceDonaciones(buscarPorToken),
   ...crearHandlersConvocatorias(buscarPorToken),
   ...crearHandlersCadenaFrio(buscarPorToken),
 ]
