@@ -41,7 +41,7 @@ export interface LoteMock {
   readonly unidadMedida: string
   readonly fechaRecepcion: string
   readonly fechaVencimiento: string
-  readonly estado: 'DISPONIBLE' | 'AGOTADO' | 'VENCIDO' | 'DESCARTADO'
+  readonly estado: 'DISPONIBLE' | 'AGOTADO' | 'VENCIDO' | 'BLOQUEADO' | 'DESCARTADO'
   readonly donacionOrigenId: string | null
   readonly nombreDonante: string | null
   readonly observaciones: string | null
@@ -170,9 +170,10 @@ function conHora(fecha: string): string {
   return `${fecha}T00:00:00.000Z`
 }
 
+// Como el backend desde RF-09: el lote vencido queda BLOQUEADO, no VENCIDO.
 function estadoSegun(cantidadActual: number, fechaVencimiento: string): LoteMock['estado'] {
   if (cantidadActual <= 0) return 'AGOTADO'
-  return fechaVencimiento.slice(0, 10) < fechaDeHoy() ? 'VENCIDO' : 'DISPONIBLE'
+  return fechaVencimiento.slice(0, 10) < fechaDeHoy() ? 'BLOQUEADO' : 'DISPONIBLE'
 }
 
 function siguienteCodigo(insumo: string, fechaRecepcion: string): string {
