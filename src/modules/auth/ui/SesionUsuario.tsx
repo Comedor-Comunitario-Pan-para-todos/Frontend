@@ -6,9 +6,11 @@ import { useAuth } from './contextoAuth.ts'
 
 interface SesionUsuarioProps {
   readonly menu?: ReactNode
+  /** Botones junto a «Salir», como la campana de avisos. */
+  readonly acciones?: ReactNode
 }
 
-export function SesionUsuario({ menu }: SesionUsuarioProps) {
+export function SesionUsuario({ menu, acciones }: SesionUsuarioProps) {
   const { usuario, cerrarSesion } = useAuth()
 
   if (usuario === null) return null
@@ -22,11 +24,14 @@ export function SesionUsuario({ menu }: SesionUsuarioProps) {
           <p className="truncate text-label text-ink-secondary">{NOMBRE_DE_ROL[usuario.rol]}</p>
         </div>
       </div>
-      <div className={menu ? 'hidden lg:flex lg:flex-col' : 'contents'}>
-        <Boton variante="secundario" onClick={cerrarSesion} className="shrink-0">
-          <LogOut aria-hidden="true" className="size-5" />
-          Salir
-        </Boton>
+      <div className="flex shrink-0 items-center gap-2 lg:flex-col lg:items-stretch">
+        {acciones}
+        <div className={menu ? 'hidden lg:flex lg:flex-col' : 'contents'}>
+          <Boton variante="secundario" onClick={cerrarSesion} className="shrink-0">
+            <LogOut aria-hidden="true" className="size-5" />
+            Salir
+          </Boton>
+        </div>
       </div>
     </header>
   )
