@@ -1,14 +1,18 @@
 import type { ConvocatoriasRepository } from '@/modules/convocatorias/application/ports/ConvocatoriasRepository.ts'
+import type { Asignacion } from '@/modules/convocatorias/domain/Asignacion.ts'
 import type {
   Convocatoria,
   DatosDeConvocatoria,
 } from '@/modules/convocatorias/domain/Convocatoria.ts'
 import { ConvocatoriaRepetida } from '@/modules/convocatorias/domain/ConvocatoriaRepetida.ts'
 import type { Disponibilidad } from '@/modules/convocatorias/domain/Disponibilidad.ts'
+import type { Puesto } from '@/modules/convocatorias/domain/Puesto.ts'
+import { PuestoYaAsignado } from '@/modules/convocatorias/domain/PuestoYaAsignado.ts'
 import { SinCupo } from '@/modules/convocatorias/domain/SinCupo.ts'
 import { esErrorApi, type TipoErrorApi } from '@/shared/application/errores/ErrorApi.ts'
 import type { HttpClient } from '@/shared/infrastructure/http/HttpClient.ts'
 import {
+  esquemaAsignaciones,
   esquemaConvocatoria,
   esquemaDisponibilidades,
   esquemaPaginaDeConvocatorias,
@@ -16,6 +20,7 @@ import {
 
 const RUTA_CONVOCATORIAS = '/voluntariado/convocatorias'
 const RUTA_DISPONIBILIDAD = '/voluntariado/disponibilidad'
+const RUTA_ASIGNACIONES = '/voluntariado/asignaciones'
 
 /** Lo máximo que entrega el servidor por página. */
 const POR_PAGINA = 100
@@ -92,6 +97,29 @@ export class ConvocatoriasHttpRepository implements ConvocatoriasRepository {
   async cancelar(idDisponibilidad: string, motivo: string): Promise<void> {
     const ruta = `${RUTA_DISPONIBILIDAD}/${encodeURIComponent(idDisponibilidad)}/cancelar`
     await this.#http.patch(ruta, { motivo })
+  }
+
+  consultarPuestos(idConvocatoria: string): Promise<Asignacion[]> {
+    return this.#http.get(RUTA_ASIGNACIONES, {
+      esquema: esquemaAsignaciones,
+      params: { convocatoriaId: idConvocatoria },
+    })
+  }
+
+  // Al voluntario el servidor solo le devuelve las suyas.
+  consultarMisPuestos(): Promise<Asignacion[]> {
+    return this.#http.get(RUTA_ASIGNACIONES, { esquema: esquemaAsignaciones })
+  }
+
+  async asignarPuesto(idDisponibilidad: string, puesto: Puesto): Promise<void> {
+    // La respuesta no dice de qué turno es: la pantalla vuelve a pedir los puestos.
+    const cuerpo = { disponibilidadId: idDisponibilidad, estacionTrabajo: puesto }
+    try {
+      await this.#http.post(RUTA_ASIGNACIONES, cuerpo)
+    } catch (error) {
+      if (esDeTipo(error, 'conflicto')) throw new PuestoYaAsignado(error)
+      throw error
+    }
   }
 
   #pagina(desde: string, pagina: number) {

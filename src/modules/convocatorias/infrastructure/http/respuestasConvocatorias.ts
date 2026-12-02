@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { Asignacion } from '@/modules/convocatorias/domain/Asignacion.ts'
 import {
   ESTADOS_DE_CONVOCATORIA,
   FRANJAS,
@@ -8,6 +9,7 @@ import {
   ESTADOS_DE_DISPONIBILIDAD,
   type Disponibilidad,
 } from '@/modules/convocatorias/domain/Disponibilidad.ts'
+import { PUESTOS } from '@/modules/convocatorias/domain/Puesto.ts'
 import { esHora } from '@/modules/convocatorias/domain/reglasDeConvocatoria.ts'
 import { esFechaCalendario } from '@/shared/domain/fechaCalendario.ts'
 
@@ -96,3 +98,21 @@ const esquemaDisponibilidad: z.ZodType<Disponibilidad> = z
   })
 
 export const esquemaDisponibilidades: z.ZodType<Disponibilidad[]> = z.array(esquemaDisponibilidad)
+
+// Cada asignación trae la respuesta completa, con el turno y el correo del voluntario. Solo se
+// toma de qué turno es.
+const esquemaAsignacion: z.ZodType<Asignacion> = z
+  .object({
+    id: z.string().min(1),
+    disponibilidadId: z.string().min(1),
+    estacionTrabajo: z.enum(PUESTOS),
+    disponibilidad: z.object({ convocatoriaId: z.string().min(1) }),
+  })
+  .transform((dto) => ({
+    id: dto.id,
+    idDisponibilidad: dto.disponibilidadId,
+    idConvocatoria: dto.disponibilidad.convocatoriaId,
+    puesto: dto.estacionTrabajo,
+  }))
+
+export const esquemaAsignaciones: z.ZodType<Asignacion[]> = z.array(esquemaAsignacion)
