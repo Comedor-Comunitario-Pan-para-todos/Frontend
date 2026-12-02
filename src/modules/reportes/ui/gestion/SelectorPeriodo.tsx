@@ -6,11 +6,16 @@ import { nombreDelPeriodo } from './nombreDelPeriodo.ts'
 const MESES_A_LA_VISTA = 12
 
 interface SelectorPeriodoProps {
+  readonly etiqueta?: string
   readonly periodo: string
   readonly alCambiar: (periodo: string) => void
 }
 
-export function SelectorPeriodo({ periodo, alCambiar }: SelectorPeriodoProps) {
+export function SelectorPeriodo({
+  etiqueta = 'Mes del informe',
+  periodo,
+  alCambiar,
+}: SelectorPeriodoProps) {
   const opciones = periodosRecientes(fechaDeHoy(), MESES_A_LA_VISTA).map((valor) => ({
     valor,
     etiqueta: nombreDelPeriodo(valor),
@@ -18,7 +23,7 @@ export function SelectorPeriodo({ periodo, alCambiar }: SelectorPeriodoProps) {
 
   return (
     <CampoSeleccion
-      etiqueta="Mes del informe"
+      etiqueta={etiqueta}
       opciones={opciones}
       value={periodo}
       onChange={(evento) => alCambiar(evento.target.value)}
