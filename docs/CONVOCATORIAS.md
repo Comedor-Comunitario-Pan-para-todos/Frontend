@@ -1,8 +1,9 @@
 # Convocatorias de voluntarios — SIG-CCPT
 
-Contrato del frontend para publicar turnos de voluntariado y que los voluntarios confirmen
-(RF-13, HU-14, HU-15 y CU-12). El backend tiene el módulo `voluntariado` en Backend#100, que
-todavía no está fusionado; lo que falta para que coincidan está en la sección 7.
+Contrato del frontend para publicar turnos de voluntariado, que los voluntarios confirmen
+(RF-13, HU-14, HU-15) y que la Coordinadora le dé a cada uno su puesto (RF-14, HU-16), según
+CU-12. El backend tiene el módulo `voluntariado` en `develop` (Backend#100, #101 y #108); lo que
+falta para que coincidan está en la sección 8.
 
 ---
 
@@ -23,8 +24,8 @@ La Coordinadora publica un turno y los voluntarios dicen si van.
 
 | Rol | Puede |
 | :--- | :--- |
-| Coordinadora | Publicar y ver quién confirmó y quién canceló (`convocatorias.publicar`). |
-| Voluntario | Ver, confirmar y cancelar lo suyo (`convocatorias.responder`). |
+| Coordinadora | Publicar, ver quién confirmó y quién canceló, y dar puestos (`convocatorias.publicar`). |
+| Voluntario | Ver, confirmar y cancelar lo suyo, y ver su puesto (`convocatorias.responder`). |
 
 ---
 
@@ -147,10 +148,71 @@ El motivo viaja sin los espacios de los extremos. Sin motivo no se llama al serv
 
 ---
 
-## 7. Pendiente del backend
+## 7. Puestos del turno (RF-14)
 
-Para [Backend#52](https://github.com/Comedor-Comunitario-Pan-para-todos/Backend/issues/52).
-Con lo que hay hoy en Backend#100:
+La Coordinadora le da a cada voluntario que confirmó un puesto de trabajo, y el voluntario lo
+ve al abrir la aplicación ese día (HU-16).
+
+* **Cuatro puestos**, los de `HU.md`, el MER y el backend. El SRS nombra solo puerta, lavado y
+  servido; la cocina también es trabajo del turno.
+
+  | Valor | Se ve |
+  | :--- | :--- |
+  | `CONTROL_REJA` | Puerta · Control de la reja |
+  | `COCINA_PESAJE` | Cocina · Preparación y pesaje |
+  | `SERVIR_SALON` | Servido · Atención en el salón |
+  | `LAVADO_MENAJE` | Lavado · Menaje y ollas |
+
+* **Se asigna desde el detalle de la convocatoria.** Quien confirmó y no tiene puesto lleva la
+  etiqueta «Sin puesto» y el botón «Asignar»; arriba se avisa cuántos faltan (SRS HU-16) o que
+  todos tienen. Solo en turnos de hoy en adelante.
+* **No se cambia.** El backend no tiene cómo; por eso la ventana avisa antes del botón.
+* **Quien canceló no muestra puesto**, aunque el backend lo conserve.
+* **El voluntario** ve «Hoy le toca» en su Inicio el día del turno (o «Todavía no tiene
+  puesto») y «Su puesto:» en cada turno de «Mis turnos».
+* **No se usan** la asistencia, las notas de desempeño ni la casilla de inducción que también
+  trae el backend: no están en el SRS ni en las HU.
+
+### 7.1 `GET /voluntariado/asignaciones`
+
+Con `?convocatoriaId=` la Coordinadora ve los puestos de un turno. Sin él, el voluntario recibe
+solo los suyos.
+
+```json
+[
+  {
+    "id": "c1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+    "disponibilidadId": "f1a2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+    "estacionTrabajo": "LAVADO_MENAJE",
+    "disponibilidad": { "convocatoriaId": "b1a2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d" }
+  }
+]
+```
+
+El backend manda además la respuesta completa, el turno y el correo del voluntario; el frontend
+solo toma lo de arriba. Un puesto que no sea uno de los cuatro hace la respuesta inválida.
+
+### 7.2 `POST /voluntariado/asignaciones`
+
+```json
+{ "disponibilidadId": "f1a2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d", "estacionTrabajo": "LAVADO_MENAJE" }
+```
+
+La respuesta no trae de qué turno es: después de guardar se vuelven a pedir los puestos.
+
+| Estado | Cuándo | Qué hace el frontend |
+| :--- | :--- | :--- |
+| **409** | Ya tenía puesto (se lo dieron desde otro teléfono). | Cierra la ventana, avisa «Ya tenía puesto» con el que quedó y vuelve a pedir la lista. |
+| 400 | La persona canceló justo antes, u otro rechazo. | Constancia de fallo; al volver a pedir la lista aparece en «Cancelaron». |
+| 5xx o sin conexión | — | Cierra la ventana y muestra la Constancia de fallo con «Reintentar». |
+
+---
+
+## 8. Pendiente del backend
+
+Para [Backend#52](https://github.com/Comedor-Comunitario-Pan-para-todos/Backend/issues/52) y
+[Backend#54](https://github.com/Comedor-Comunitario-Pan-para-todos/Backend/issues/54). Con lo
+que hay hoy en `develop`:
 
 | Falta | Qué pasa hoy |
 | :--- | :--- |
@@ -161,10 +223,14 @@ Con lo que hay hoy en Backend#100:
 | No mandar los correos (RNF-07) | Llegan en la respuesta y el frontend los descarta. |
 | Migración de las tablas (subtarea 2 de la issue) | Backend#100 no la trae. |
 | Cancelar una convocatoria y liberar su fecha y franja (MER, estado `CANCELADA`) | No hay cómo corregir una publicada por error. |
+| Cambiar el puesto ya asignado | No hay ruta para cambiarlo: un error se queda. |
+| Quitar el puesto de quien cancela | Se conserva; si vuelve a confirmar, reaparece con el puesto viejo. |
+| Un aviso propio si la persona canceló al asignarle puesto | Llega un 400 genérico. |
+| No mandar el correo en las asignaciones (RNF-07) | Llega y el frontend lo descarta. |
 
 ---
 
-## 8. Cómo lo usa el frontend
+## 9. Cómo lo usa el frontend
 
 | Pieza | Dónde |
 | :--- | :--- |
@@ -174,6 +240,9 @@ Con lo que hay hoy en Backend#100:
 | Lista del voluntario y confirmar | `src/modules/convocatorias/ui/voluntario/` |
 | Cancelar con motivo | `src/modules/convocatorias/ui/cancelar/` |
 | Tarjeta del Inicio | `src/modules/convocatorias/ui/acceso/ConvocatoriasCard.tsx` |
+| Reglas de los puestos | `src/modules/convocatorias/domain/puestosDelTurno.ts` |
+| Asignar puesto y aviso de cuántos faltan | `src/modules/convocatorias/ui/puestos/` |
+| «Hoy le toca» en el Inicio | `src/modules/convocatorias/ui/acceso/PuestoDeHoyCard.tsx` |
 
 * Se entra por «Convocatorias» en el menú ☰ (grupo «Más» en portátil). El voluntario además
   tiene la tarjeta de su Inicio.
@@ -186,7 +255,7 @@ Con lo que hay hoy en Backend#100:
 
 ---
 
-## 9. Mocks
+## 10. Mocks
 
 `src/mocks/convocatorias.ts` guarda todo en memoria (al recargar vuelve al inicio), con fechas
 contadas desde hoy.
@@ -194,3 +263,9 @@ contadas desde hoy.
 * Publicar con 13 cupos falla la primera vez con 500, para probar «Reintentar».
 * En el turno de dentro de 6 días, otra persona toma el último cupo al confirmarlo.
 * Luz Dary Henao canceló el turno de la mañana de dentro de 4 días.
+* Hoy en la mañana hay un turno con un cupo libre: el voluntario de prueba lo confirma, la
+  Coordinadora le da puesto y en su Inicio aparece «Hoy le toca».
+* El turno del voluntario de prueba de dentro de 2 días ya tiene puesto (servido).
+* En el turno de la mañana de dentro de 4 días, asignarle puesto a Marta Gómez responde 409
+  (otra persona le dio cocina) y a Ernesto Morales falla la primera vez con 500. Luz Dary Henao
+  canceló, pero conserva su puesto, como en el backend.
