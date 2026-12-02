@@ -169,7 +169,12 @@ import {
   crearConsultarReporteGestion,
   type ConsultarReporteGestion,
 } from '@/modules/reportes/application/consultarReporteGestion.ts'
+import {
+  crearConsultarBalanceDonaciones,
+  type ConsultarBalanceDonaciones,
+} from '@/modules/reportes/application/consultarBalanceDonaciones.ts'
 import { DescargaNavegador } from '@/modules/reportes/infrastructure/dispositivo/DescargaNavegador.ts'
+import { BalanceDonacionesHttpRepository } from '@/modules/reportes/infrastructure/http/BalanceDonacionesHttpRepository.ts'
 import { ExportacionHttpRepository } from '@/modules/reportes/infrastructure/http/ExportacionHttpRepository.ts'
 import { ReporteGestionHttpRepository } from '@/modules/reportes/infrastructure/http/ReporteGestionHttpRepository.ts'
 import {
@@ -255,6 +260,7 @@ export interface Dependencias {
   readonly consultarDescartes: ConsultarDescartes
   readonly registrarDescarte: RegistrarDescarte
   readonly consultarReporteGestion: ConsultarReporteGestion
+  readonly consultarBalanceDonaciones: ConsultarBalanceDonaciones
   readonly consultarConvocatorias: ConsultarConvocatorias
   readonly consultarConvocatoriasDelVoluntario: ConsultarConvocatoriasDelVoluntario
   readonly consultarDetalleDeConvocatoria: ConsultarDetalle
@@ -296,6 +302,7 @@ export function crearDependencias({ apiBaseUrl }: Pick<Entorno, 'apiBaseUrl'>): 
   const avisos = new AvisosHttpRepository(http)
   const descartes = new DescartesHttpRepository(http)
   const reporteGestion = new ReporteGestionHttpRepository(http)
+  const balanceDonaciones = new BalanceDonacionesHttpRepository(http)
   const convocatorias = new ConvocatoriasHttpRepository(http)
   const cadenaFrio = new CadenaFrioHttpRepository(http)
   const hoy = () => fechaDeHoy()
@@ -356,6 +363,10 @@ export function crearDependencias({ apiBaseUrl }: Pick<Entorno, 'apiBaseUrl'>): 
     consultarDescartes: crearConsultarDescartes({ repositorio: descartes }),
     registrarDescarte: crearRegistrarDescarte({ repositorio: descartes }),
     consultarReporteGestion: crearConsultarReporteGestion({ repositorio: reporteGestion, hoy }),
+    consultarBalanceDonaciones: crearConsultarBalanceDonaciones({
+      repositorio: balanceDonaciones,
+      hoy,
+    }),
     consultarConvocatorias: crearConsultarConvocatorias({ repositorio: convocatorias, hoy }),
     consultarConvocatoriasDelVoluntario: crearConsultarConvocatoriasDelVoluntario({
       repositorio: convocatorias,

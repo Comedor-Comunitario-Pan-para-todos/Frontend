@@ -9,6 +9,7 @@ import {
   reiniciarConvocatoriasMock,
   vaciarConvocatoriasMock,
 } from '@/mocks/convocatorias.ts'
+import { reiniciarBalanceMock } from '@/mocks/balanceDonaciones.ts'
 import { CLAVE_MOCK, handlers } from '@/mocks/handlers.ts'
 import { reiniciarDescartesMock } from '@/mocks/descartes.ts'
 import { reiniciarInventarioMock } from '@/mocks/inventario.ts'
@@ -28,7 +29,11 @@ import { FILTRO_INICIAL as SIN_FILTRO_DE_DESCARTES } from '@/modules/descartes/d
 import { CodigoDeLoteEnUso } from '@/modules/inventario/domain/CodigoDeLoteEnUso.ts'
 import { FILTRO_INICIAL } from '@/modules/inventario/domain/filtroInventario.ts'
 import { diasParaVencer, DIAS_DE_ALERTA } from '@/modules/inventario/domain/vencimiento.ts'
-import { periodoDe, periodoSiguiente } from '@/modules/reportes/domain/periodoDeGestion.ts'
+import {
+  periodoAnterior,
+  periodoDe,
+  periodoSiguiente,
+} from '@/modules/reportes/domain/periodoDeGestion.ts'
 import { PeriodoInvalido } from '@/modules/reportes/domain/PeriodoInvalido.ts'
 import type { ReporteGestion } from '@/modules/reportes/domain/ReporteGestion.ts'
 import { fechaDeHoy } from '@/shared/domain/fechaDeHoy.ts'
@@ -688,6 +693,90 @@ describe('crearDependencias', () => {
       await expect(consultarReporteGestion(periodoSiguiente(MES_ACTUAL))).rejects.toBeInstanceOf(
         PeriodoInvalido,
       )
+    })
+  })
+
+  describe('balance de donaciones', () => {
+    const MES_ACTUAL = periodoDe(fechaDeHoy())
+    const MES_PASADO = periodoAnterior(MES_ACTUAL)
+
+    async function entrarComo(email: string) {
+      reiniciarInventarioMock()
+      reiniciarDescartesMock()
+      reiniciarBalanceMock()
+      servidor.use(...handlers)
+      const dependencias = crearDependencias({ apiBaseUrl: '/api' })
+      await dependencias.iniciarSesion({ email, password: CLAVE_MOCK })
+      return dependencias
+    }
+
+    it.each(['coordinadora@comedor.test', 'presidente@comedor.test'])(
+      '%s ve el balance de todo el comedor',
+      async (email) => {
+        const { consultarBalanceDonaciones } = await entrarComo(email)
+
+        const balance = await consultarBalanceDonaciones(MES_ACTUAL)
+
+        expect(balance.alcance).toBe('COMEDOR')
+        expect(balance.donacionesRecibidas).toBeGreaterThan(0)
+        expect(balance.porUnidad.find(({ unidad }) => unidad === 'KG')?.recibido).toBe(
+          balance.kilosRecibidos,
+        )
+      },
+    )
+
+    it('el donante solo ve lo que entregó, sin lo usado ni lo descartado', async () => {
+      const { consultarBalanceDonaciones } = await entrarComo('donante@comedor.test')
+
+      const delMes = await consultarBalanceDonaciones(MES_ACTUAL)
+      const pasado = await consultarBalanceDonaciones(MES_PASADO)
+
+      expect(delMes).toMatchObject({ alcance: 'DONANTE', donacionesRecibidas: 0, porUnidad: [] })
+      expect(pasado.donacionesRecibidas).toBeGreaterThan(0)
+      expect(
+        pasado.porUnidad.every(({ usado, descartado }) => usado === 0 && descartado === 0),
+      ).toBe(true)
+    })
+
+    it('un descarte nuevo suma a lo descartado del mes', async () => {
+      const dependencias = await entrarComo('coordinadora@comedor.test')
+      const kilosDescartados = async () =>
+        (await dependencias.consultarBalanceDonaciones(MES_ACTUAL)).porUnidad.find(
+          ({ unidad }) => unidad === 'KG',
+        )?.descartado ?? 0
+      const antes = await kilosDescartados()
+      const { lotes } = await dependencias.consultarInventario({
+        ...FILTRO_INICIAL,
+        busqueda: 'Pollo',
+      })
+      const [pollo] = lotes
+      const [coordinadora] = await dependencias.consultarAutorizadores()
+      await dependencias.registrarDescarte(
+        {
+          idLote: pollo?.id ?? '',
+          cantidad: 2,
+          motivo: 'VENCIMIENTO_FECHA',
+          evaluadoPor: null,
+          idAutorizador: coordinadora?.id ?? '',
+        },
+        pollo?.cantidadActual ?? 0,
+      )
+
+      expect(await kilosDescartados()).toBeCloseTo(antes + 2)
+    })
+
+    it('el mes de hace dos meses falla la primera vez', async () => {
+      const { consultarBalanceDonaciones } = await entrarComo('coordinadora@comedor.test')
+      const periodo = periodoAnterior(MES_PASADO)
+
+      await expect(consultarBalanceDonaciones(periodo)).rejects.toMatchObject({ estado: 500 })
+      await expect(consultarBalanceDonaciones(periodo)).resolves.toMatchObject({ periodo })
+    })
+
+    it('el voluntario no ve el balance', async () => {
+      const { consultarBalanceDonaciones } = await entrarComo('voluntario@comedor.test')
+
+      await expect(consultarBalanceDonaciones(MES_ACTUAL)).rejects.toMatchObject({ estado: 403 })
     })
   })
 
