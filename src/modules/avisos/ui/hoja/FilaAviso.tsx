@@ -1,4 +1,4 @@
-import { Lock, PackageSearch } from 'lucide-react'
+import { PackageSearch } from 'lucide-react'
 import { Link } from 'react-router'
 import type { LoteConAviso } from '@/modules/avisos/domain/avisosPendientes.ts'
 import { IndicadorVencimiento } from '@/modules/inventario/index.ts'
@@ -33,15 +33,12 @@ export function FilaAviso({
         <p className="font-mono text-label text-ink-secondary">{lote.codigoLote}</p>
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        {lote.bloqueado && (
-          <span className="inline-flex items-center gap-1.5 rounded-pill bg-danger-soft px-3 py-1 text-label font-medium text-danger">
-            <Lock aria-hidden="true" className="size-4 shrink-0" />
-            Bloqueado
-          </span>
-        )}
+      <div>
         <IndicadorVencimiento
-          lote={{ estado: 'DISPONIBLE', fechaVencimiento: lote.fechaVencimiento }}
+          lote={{
+            estado: lote.bloqueado ? 'BLOQUEADO' : 'DISPONIBLE',
+            fechaVencimiento: lote.fechaVencimiento,
+          }}
           hoy={hoy}
         />
       </div>
